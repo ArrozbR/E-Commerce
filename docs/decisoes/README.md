@@ -64,3 +64,4 @@ Cada arquivo registra **uma** decisão importante: contexto, decisão, alternati
 | [0054](0054-cancelar-pagamento-confere-a-stripe.md) | "Cancelar o pagamento" confere a sessão na Stripe quando ela recusa expirar |
 | [0055](0055-content-security-policy.md) | Content Security Policy: scripts só da loja e da Stripe, estilos inline liberados |
 | [0056](0056-painel-do-admin.md) | Painel do admin: vendas em duas subabas, período com seletor, mais vendidos, fila de envio, reembolso travado e estoque baixo |
+| [0057](0057-loja-fica-em-modo-teste.md) | A loja fica em modo teste: sem go-live (o checklist do §11 vira registro, as pendências "para o go-live" ficam adormecidas) |
