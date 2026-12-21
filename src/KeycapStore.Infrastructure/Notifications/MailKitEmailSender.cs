@@ -1,5 +1,6 @@
 using KeycapStore.Application.Notifications;
 
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 
