@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 
 using KeycapStore.Application.Identity;
 using KeycapStore.Domain.Catalog;
@@ -83,6 +84,32 @@ public class AdminDashboardPageTests(PostgresFixture postgres) : IClassFixture<P
         Assert.Contains("Precisa de atenção", html);
         Assert.Contains("Estoque baixo", html);
         Assert.DoesNotContain("data-sales-undone", html);
+    }
+
+    [Fact]
+    public async Task Index_Layout_CardTitlesHaveNoTopMargin_AndEachColumnStacksItsOwnCards()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var client = await AdminClientAsync(factory, "painel-layout@example.com");
+
+        var html = await PageAsync(client, "/admin");
+
+        var titles = Regex.Matches(html, @"<h2 [^>]*class=""([^""]*)""").Select(m => m.Groups[1].Value.Split(' ')).ToList();
+        Assert.Equal(6, titles.Count);
+        Assert.All(titles, classes => Assert.True(classes.Contains("mt-0") || classes.Contains("m-0"), string.Join(' ', classes)));
+
+        var order = new[]
+        {
+            "data-dashboard-row=\"sales\"",
+            "data-dashboard-column=\"left\"",
+            "id=\"top-title\"",
+            "id=\"attention-title\"",
+            "data-dashboard-column=\"right\"",
+            "id=\"queue-title\"",
+            "id=\"stock-title\"",
+        }.Select(marker => html.IndexOf(marker, StringComparison.Ordinal)).ToList();
+        Assert.DoesNotContain(-1, order);
+        Assert.Equal(order.Order(), order);
     }
 
     [Fact]
