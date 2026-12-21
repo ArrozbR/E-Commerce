@@ -721,7 +721,8 @@
   }
 
   .option-input:checked + .choice,
-  .choice[aria-pressed="true"] {
+  .choice[aria-pressed="true"],
+  .choice[aria-current="page"] {
     @apply border-brand font-medium text-brand;
     box-shadow: 0 2px 0 0 var(--brand-edge), 0 0 16px -6px var(--glow);
   }

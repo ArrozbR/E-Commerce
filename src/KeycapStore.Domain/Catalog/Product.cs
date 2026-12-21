@@ -3,6 +3,7 @@
 public sealed class Product
 {
     public const int MaxNameLength = 150;
+    public const int LowStockThreshold = 3;
 
     public Guid Id { get; private set; }
     public string Name { get; private set; }

@@ -21,6 +21,9 @@
   <data name="Meus pedidos" xml:space="preserve">
     <value>My orders</value>
   </data>
+  <data name="Painel" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
   <data name="Envio" xml:space="preserve">
     <value>Shipping</value>
   </data>

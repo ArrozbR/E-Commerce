@@ -56,3 +56,11 @@ Cada arquivo registra **uma** decisão importante: contexto, decisão, alternati
 | [0046](0046-ilustracao-por-tipo-de-kit.md) | Ilustração pelo tipo do kit (base, novelties, modificadores, funções), nas três cores de um conjunto de keycaps |
 | [0047](0047-v3-tatil-com-brilho-gsap-e-paginas-novas.md) | V3 "juicy": estilo tátil com brilho, animações com GSAP, carrinho no menu e as páginas novas (kit, home, checkout) |
 | [0048](0048-adicionar-sem-recarregar-teclas-clicaveis-e-pagina-do-kit.md) | Adicionar ao carrinho sem recarregar, teclas clicáveis (e que respondem ao teclado) e o endereço da página do kit |
+| [0049](0049-v4-e-mails-pelo-gmail-com-caixa-de-saida.md) | V4 e e-mails da loja: Gmail próprio da loja, caixa de saída no banco e job de envio |
+| [0050](0050-esqueci-minha-senha.md) | "Esqueci minha senha": link de 30 minutos pelo e-mail, mesma resposta para todos, admin fora |
+| [0051](0051-avise-me-quando-voltar.md) | "Avise-me quando voltar": só com conta, um aviso por pedido, conferido pelo job |
+| [0052](0052-novidades-e-troca-de-email.md) | E-mails de novidades só com consentimento, e troca de e-mail confirmada no endereço novo |
+| [0053](0053-limite-de-tentativas-por-ip.md) | Limite de tentativas por IP no login, no cadastro e no "esqueci minha senha" |
+| [0054](0054-cancelar-pagamento-confere-a-stripe.md) | "Cancelar o pagamento" confere a sessão na Stripe quando ela recusa expirar |
+| [0055](0055-content-security-policy.md) | Content Security Policy: scripts só da loja e da Stripe, estilos inline liberados |
+| [0056](0056-painel-do-admin.md) | Painel do admin: vendas em duas subabas, período com seletor, mais vendidos, fila de envio, reembolso travado e estoque baixo |

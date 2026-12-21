@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Painel" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Horário de Brasília. Cada pedido conta no dia em que foi criado." xml:space="preserve">
+    <value>Brasília time. Each order counts on the day it was created.</value>
+  </data>
+  <data name="Filtros do painel" xml:space="preserve">
+    <value>Dashboard filters</value>
+  </data>
+  <data name="Vendas que valem" xml:space="preserve">
+    <value>Sales that stand</value>
+  </data>
+  <data name="Tudo o que foi pago" xml:space="preserve">
+    <value>Everything paid</value>
+  </data>
+  <data name="7 dias" xml:space="preserve">
+    <value>7 days</value>
+  </data>
+  <data name="30 dias" xml:space="preserve">
+    <value>30 days</value>
+  </data>
+  <data name="Desde sempre" xml:space="preserve">
+    <value>All time</value>
+  </data>
+  <data name="Hoje" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Últimos 7 dias" xml:space="preserve">
+    <value>Last 7 days</value>
+  </data>
+  <data name="Últimos 30 dias" xml:space="preserve">
+    <value>Last 30 days</value>
+  </data>
+  <data name="{0} pedido" xml:space="preserve">
+    <value>{0} order</value>
+  </data>
+  <data name="{0} pedidos" xml:space="preserve">
+    <value>{0} orders</value>
+  </data>
+  <data name="{0} unidade" xml:space="preserve">
+    <value>{0} unit</value>
+  </data>
+  <data name="{0} unidades" xml:space="preserve">
+    <value>{0} units</value>
+  </data>
+  <data name="Desfeito depois (reembolsado ou em reembolso):" xml:space="preserve">
+    <value>Undone later (refunded or being refunded):</value>
+  </data>
+  <data name="Mais vendidos" xml:space="preserve">
+    <value>Top sellers</value>
+  </data>
+  <data name="por unidades vendidas" xml:space="preserve">
+    <value>by units sold</value>
+  </data>
+  <data name="Nenhuma venda no período." xml:space="preserve">
+    <value>No sales in this period.</value>
+  </data>
+  <data name="Fila de envio" xml:space="preserve">
+    <value>Shipping queue</value>
+  </data>
+  <data name="Abrir o envio" xml:space="preserve">
+    <value>Open shipping</value>
+  </data>
+  <data name="A separar" xml:space="preserve">
+    <value>To pick</value>
+  </data>
+  <data name="Em separação" xml:space="preserve">
+    <value>Picking</value>
+  </data>
+  <data name="Enviados, aguardando entrega" xml:space="preserve">
+    <value>Shipped, awaiting delivery</value>
+  </data>
+  <data name="Devoluções a confirmar" xml:space="preserve">
+    <value>Returns to confirm</value>
+  </data>
+  <data name="Precisa de atenção" xml:space="preserve">
+    <value>Needs attention</value>
+  </data>
+  <data name="Pedidos pagos esperando o reembolso automático, que roda a cada minuto. Se um pedido continuar aqui por mais de alguns minutos, o reembolso falhou: veja o log do servidor." xml:space="preserve">
+    <value>Paid orders waiting for the automatic refund, which runs every minute. If an order stays here for more than a few minutes, the refund failed: check the server log.</value>
+  </data>
+  <data name="Nada por aqui." xml:space="preserve">
+    <value>Nothing here.</value>
+  </data>
+  <data name="Pedido {0}" xml:space="preserve">
+    <value>Order {0}</value>
+  </data>
+  <data name="Estoque baixo" xml:space="preserve">
+    <value>Low stock</value>
+  </data>
+  <data name="Ajustar estoque" xml:space="preserve">
+    <value>Adjust stock</value>
+  </data>
+  <data name="Kits à venda com {0} unidades ou menos, fora da pré-venda." xml:space="preserve">
+    <value>Kits on sale with {0} units or fewer, pre-orders excluded.</value>
+  </data>
+  <data name="Nenhum kit com estoque baixo." xml:space="preserve">
+    <value>No kit is low on stock.</value>
+  </data>
+  <data name="Esgotado" xml:space="preserve">
+    <value>Sold out</value>
+  </data>
+</root>
