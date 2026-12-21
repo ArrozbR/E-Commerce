@@ -90,7 +90,7 @@ public class EnglishMessagesTests(PostgresFixture postgres) : IClassFixture<Post
 
         await PostAddressAsync(client, "80020-310");
 
-        Assert.Contains("Address saved.", WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete")));
+        Assert.Contains("Address saved.", WebUtility.HtmlDecode(await client.GetStringAsync("/Account")));
     }
 
     [Fact]

@@ -35,7 +35,7 @@ public class SavedAddressAccountPageTests(PostgresFixture postgres) : IClassFixt
         await using var factory = await postgres.CreateMigratedFactoryAsync();
         var client = await PageClient.LoggedInAsync(factory, "sem-endereco@example.com");
 
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
 
         Assert.Contains("Nenhum endereço salvo.", html);
     }
@@ -47,7 +47,7 @@ public class SavedAddressAccountPageTests(PostgresFixture postgres) : IClassFixt
         var client = await PageClient.LoggedInAsync(factory, "com-endereco@example.com");
         await SavePaulistaAsync(factory, "com-endereco@example.com");
 
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
 
         Assert.Contains("Avenida Paulista, 1000 - Apto 12", html);
         Assert.Contains("CEP 01310-100", html);
@@ -61,14 +61,14 @@ public class SavedAddressAccountPageTests(PostgresFixture postgres) : IClassFixt
         var client = await PageClient.LoggedInAsync(factory, "remove-endereco@example.com");
         await SavePaulistaAsync(factory, "remove-endereco@example.com");
 
-        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account/Delete"));
+        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account"));
         var response = await client.PostAsync("/Account/RemoveSavedAddress", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token,
         }));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
         Assert.Contains("Endereço salvo removido.", html);
         Assert.Contains("Nenhum endereço salvo.", html);
     }

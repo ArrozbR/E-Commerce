@@ -112,7 +112,7 @@ public partial class PasswordResetPageTests(PostgresFixture postgres) : IClassFi
         Assert.Equal(HttpStatusCode.Redirect, await LoginAsync(factory, email, NewPassword));
         Assert.Equal(HttpStatusCode.OK, await LoginAsync(factory, email, PageClient.Password));
 
-        var stillSignedIn = await oldSession.GetAsync("/Account/Delete");
+        var stillSignedIn = await oldSession.GetAsync("/Account");
         Assert.Equal(HttpStatusCode.Redirect, stillSignedIn.StatusCode);
         Assert.Contains("/Account/Login", stillSignedIn.Headers.Location?.OriginalString);
 

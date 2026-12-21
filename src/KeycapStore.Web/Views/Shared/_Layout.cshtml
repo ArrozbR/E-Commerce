@@ -36,7 +36,7 @@
                         <a class="py-1 text-fg" href="/admin/products">@Localizer["Produtos"]</a>
                     }
                     <span class="py-1 text-muted md:ml-auto">@Localizer["Olá, {0}", User.Identity.Name!]</span>
-                    <a class="py-1 text-fg" asp-area="" asp-controller="Account" asp-action="Delete">@Localizer["Minha conta"]</a>
+                    <a class="py-1 text-fg" asp-area="" asp-controller="Account" asp-action="Index">@Localizer["Minha conta"]</a>
                     <form asp-controller="Account" asp-action="Logout" method="post">
                         <button type="submit" class="cursor-pointer py-1 text-fg hover:underline">@Localizer["Sair"]</button>
                     </form>

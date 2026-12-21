@@ -121,7 +121,7 @@ public class EnglishPagesTests(PostgresFixture postgres) : IClassFixture<Postgre
         var client = await PageClient.LoggedInAsync(factory, "conta-ingles@example.com");
         await InEnglishAsync(client);
 
-        var html = await PageAsync(client, "/Account/Delete");
+        var html = await PageAsync(client, "/Account");
 
         Assert.Contains("Signed in as conta-ingles@example.com", html);
         Assert.Contains("No saved address.", html);

@@ -13,7 +13,7 @@ public class SessionRevocationTests(PostgresFixture postgres) : IClassFixture<Po
 {
     private static async Task<HttpResponseMessage> DeleteAccountAsync(HttpClient client)
     {
-        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account/Delete"));
+        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account"));
 
         return await client.PostAsync("/Account/Delete", new FormUrlEncodedContent(new Dictionary<string, string>
         {
