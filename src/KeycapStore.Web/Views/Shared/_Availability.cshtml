@@ -30,7 +30,7 @@ else if (Model.Stock == 1)
 {
     <span class="badge badge-warning">@Localizer["Última unidade"]</span>
 }
-else if (Model.Stock <= 3)
+else if (Model.Stock <= KeycapStore.Domain.Catalog.Product.LowStockThreshold)
 {
     <span class="badge badge-warning">@Localizer["Últimas {0} unidades", Model.Stock]</span>
 }

@@ -119,4 +119,26 @@ public class EnglishAdminTests(PostgresFixture postgres) : IClassFixture<Postgre
 
         Assert.Contains("Invalid weight: in kg, use a period for the decimals (e.g. 0.8), greater than zero and up to 30 kg.", await PageAsync(admin, "/admin/products"));
     }
+
+    [Fact]
+    public async Task DashboardPage_InEnglish()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await EnglishAdminAsync(factory, "admin-painel-ingles@example.com");
+
+        var html = await PageAsync(admin, "/admin?view=all");
+
+        Assert.Contains(">Dashboard</a>", html);
+        Assert.Contains("<h1 class=\"mb-1\">Dashboard</h1>", html);
+        Assert.Contains("Sales that stand", html);
+        Assert.Contains("Everything paid", html);
+        Assert.Contains("Last 30 days", html);
+        Assert.Contains("Undone later (refunded or being refunded):", html);
+        Assert.Contains("Top sellers", html);
+        Assert.Contains("Shipping queue", html);
+        Assert.Contains("Needs attention", html);
+        Assert.Contains("Low stock", html);
+        Assert.DoesNotContain("Mais vendidos", html);
+        Assert.DoesNotContain("Precisa de atenção", html);
+    }
 }

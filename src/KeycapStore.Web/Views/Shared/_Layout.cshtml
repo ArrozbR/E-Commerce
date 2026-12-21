@@ -32,6 +32,7 @@
                     <a class="py-1 text-fg" asp-area="" asp-controller="Orders" asp-action="Index">@Localizer["Meus pedidos"]</a>
                     @if (User.IsInRole(KeycapStore.Application.Identity.Roles.Admin))
                     {
+                        <a class="py-1 text-fg" href="/admin">@Localizer["Painel"]</a>
                         <a class="py-1 text-fg" href="/admin/orders">@Localizer["Envio"]</a>
                         <a class="py-1 text-fg" href="/admin/products">@Localizer["Produtos"]</a>
                     }

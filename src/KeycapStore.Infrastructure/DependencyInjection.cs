@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<ICheckoutService, CheckoutService>();
         services.AddScoped<IOrderQueries, OrderQueries>();
         services.AddScoped<IAdminOrderQueries, AdminOrderQueries>();
+        services.AddScoped<IAdminDashboardQueries, AdminDashboardQueries>();
         services.AddScoped<IShippingService, ShippingService>();
         services.AddScoped<ICancellationService, CancellationService>();
         services.AddScoped<IWithdrawalService, WithdrawalService>();
