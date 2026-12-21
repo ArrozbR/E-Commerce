@@ -381,7 +381,7 @@ A VM pode ser recuperada pela Oracle por ociosidade: em 7 dias, CPU p95 < 20%, r
 
 ## 11. O que falta para produção (checklist)
 
-A v1 é **pronta para produção**, mas **não vai para produção**. Para ir, todos os itens abaixo precisam estar feitos:
+A v1 é **pronta para produção**, mas **não vai para produção**. **Desde 21/12/2026 isto é definitivo (ADR 0057):** a lista abaixo fica como registro do que seria preciso e **não é trabalho pendente**. Para ir, todos os itens abaixo precisariam estar feitos:
 
 **Código e configuração**
 - [ ] gitleaks verde; nenhum segredo no repositório
@@ -435,7 +435,7 @@ A v1 é **pronta para produção**, mas **não vai para produção**. Para ir, t
 | # | Decisão | Alternativas rejeitadas |
 |---|---|---|
 | D01 | Projeto de portfólio, sem prazo, com incrementos independentes | — |
-| D02 | Modo teste, pronto para produção | Dinheiro real |
+| D02 | Modo teste, pronto para produção, **para sempre** (sem go-live, ADR 0057) | Dinheiro real |
 | D03 | Keycaps em lotes limitados, marcas fictícias, sem variações, ~~sem pré-venda~~ pré-venda com mínimo na v2 (ADR 0042) | Café, prints, livros, produto digital |
 | D04 | Catálogo público; conta obrigatória para comprar | Catálogo fechado; compra como convidado |
 | D05 | Produtos via seed; endpoints de admin só para o envio, com uma página mínima de envio (ADR 0028) (na v1; tela de admin com cadastro de produtos na v2, ADR 0025 e ADR 0034: estoque por ajuste atômico, produto ativo/inativo) | Interface de admin completa na v1 |
