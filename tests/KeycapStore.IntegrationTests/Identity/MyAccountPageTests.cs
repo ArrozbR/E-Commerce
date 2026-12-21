@@ -79,7 +79,7 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
             newer.Add(await SaveOrderAsync(factory, customerId, DateTimeOffset.UtcNow.AddDays(-days)));
         }
 
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
 
         Assert.All(newer, id => Assert.Contains($"href=\"/Orders/Details/{id}\"", html));
         Assert.DoesNotContain(oldest.ToString(), html);
@@ -90,6 +90,31 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.Contains("data-theme-choice=\"dark\"", html);
         Assert.Contains("Zona de perigo", html);
         Assert.Contains("Excluir minha conta", html);
+        Assert.Contains("action=\"/Account/Delete\"", html);
+    }
+
+    [Fact]
+    public async Task OldAccountAddress_MovesPermanently_ToTheNewOne()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var client = await PageClient.LoggedInAsync(factory, "conta-endereco-antigo@example.com");
+
+        var response = await client.GetAsync("/Account/Delete");
+
+        Assert.Equal(HttpStatusCode.MovedPermanently, response.StatusCode);
+        Assert.Equal("/Account", response.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task Menu_LinksToTheNewAccountAddress()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var client = await PageClient.LoggedInAsync(factory, "conta-menu@example.com");
+
+        var html = await client.GetStringAsync("/Catalog");
+
+        Assert.Contains("href=\"/Account\"", html);
+        Assert.DoesNotContain("href=\"/Account/Delete\"", html);
     }
 
     [Fact]
@@ -101,8 +126,8 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
         var response = await ChangePasswordAsync(client, PageClient.Password, NewPassword);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/Account/Delete", response.Headers.Location?.OriginalString);
-        Assert.Contains("Senha alterada.", WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete")));
+        Assert.Equal("/Account", response.Headers.Location?.OriginalString);
+        Assert.Contains("Senha alterada.", WebUtility.HtmlDecode(await client.GetStringAsync("/Account")));
         Assert.Equal(HttpStatusCode.Redirect, await LoginAsync(factory, "senha-nova@example.com", NewPassword));
         Assert.Equal(HttpStatusCode.OK, await LoginAsync(factory, "senha-nova@example.com", PageClient.Password));
     }
@@ -120,12 +145,12 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
             ["Password"] = PageClient.Password,
             ["__RequestVerificationToken"] = token,
         }));
-        Assert.Equal(HttpStatusCode.OK, (await otherDevice.GetAsync("/Account/Delete")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await otherDevice.GetAsync("/Account")).StatusCode);
 
         await ChangePasswordAsync(client, PageClient.Password, NewPassword);
 
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Account/Delete")).StatusCode);
-        var other = await otherDevice.GetAsync("/Account/Delete");
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Account")).StatusCode);
+        var other = await otherDevice.GetAsync("/Account");
         Assert.Equal(HttpStatusCode.Redirect, other.StatusCode);
         Assert.Contains("/Account/Login", other.Headers.Location!.ToString());
     }
@@ -224,11 +249,11 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
         await client.PostAsync("/Language/Set", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["culture"] = "en-US",
-            ["returnUrl"] = "/Account/Delete",
-            ["__RequestVerificationToken"] = PageClient.TokenFrom(await client.GetStringAsync("/Account/Delete")),
+            ["returnUrl"] = "/Account",
+            ["__RequestVerificationToken"] = PageClient.TokenFrom(await client.GetStringAsync("/Account")),
         }));
 
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
         var password = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Password"));
 
         Assert.Contains("Recent orders", html);

@@ -20,7 +20,7 @@ public class AccountDeletionPageTests(PostgresFixture postgres) : IClassFixture<
 
     private static async Task<HttpResponseMessage> DeleteAsync(HttpClient client, string password)
     {
-        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account/Delete"));
+        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account"));
 
         return await client.PostAsync("/Account/Delete", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -40,7 +40,7 @@ public class AccountDeletionPageTests(PostgresFixture postgres) : IClassFixture<
     {
         await using var factory = await postgres.CreateMigratedFactoryAsync();
 
-        var response = await PageClient.Anonymous(factory).GetAsync("/Account/Delete");
+        var response = await PageClient.Anonymous(factory).GetAsync("/Account");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Contains("/Account/Login", response.Headers.Location!.ToString());

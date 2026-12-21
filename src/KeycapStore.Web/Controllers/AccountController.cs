@@ -85,7 +85,7 @@ public sealed class AccountController(
             TempData["Message"] = text["Novidades desligadas."].Value;
         }
 
-        return RedirectToAction(nameof(Delete));
+        return RedirectToAction(nameof(Index));
     }
 
 
@@ -142,7 +142,7 @@ public sealed class AccountController(
         {
             case EmailChangeRequestStatus.Requested:
                 TempData["Message"] = text["Enviamos um link para o e-mail novo. A troca só acontece quando você abrir esse link (ele vale por 30 minutos)."].Value;
-                return RedirectToAction(nameof(Delete));
+                return RedirectToAction(nameof(Index));
             case EmailChangeRequestStatus.WrongPassword:
                 ModelState.AddModelError(nameof(model.CurrentPassword), text["Senha atual incorreta."].Value);
                 break;
@@ -298,11 +298,14 @@ public sealed class AccountController(
 
     [Authorize]
     [HttpGet]
-    public async Task<IActionResult> Delete(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         await LoadAccountPageAsync(cancellationToken);
         return View();
     }
+
+    [HttpGet]
+    public IActionResult Delete() => RedirectToActionPermanent(nameof(Index));
 
     [Authorize]
     [HttpPost]
@@ -311,7 +314,7 @@ public sealed class AccountController(
         if (!ModelState.IsValid)
         {
             await LoadAccountPageAsync(cancellationToken);
-            return View(model);
+            return View(nameof(Index), model);
         }
 
         var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -334,7 +337,7 @@ public sealed class AccountController(
         }].Value);
 
         await LoadAccountPageAsync(cancellationToken);
-        return View(model);
+        return View(nameof(Index), model);
     }
 
     [Authorize]
@@ -367,7 +370,7 @@ public sealed class AccountController(
         await savedAddresses.SaveAsync(customerId, model.ToShippingAddress(), cancellationToken);
 
         TempData["Message"] = text["Endereço salvo."].Value;
-        return RedirectToAction(nameof(Delete));
+        return RedirectToAction(nameof(Index));
     }
 
     [Authorize]
@@ -403,7 +406,7 @@ public sealed class AccountController(
             }].Value;
         }
 
-        return RedirectToAction(nameof(Delete));
+        return RedirectToAction(nameof(Index));
     }
 
     [Authorize]
@@ -414,7 +417,7 @@ public sealed class AccountController(
         await savedAddresses.RemoveAsync(customerId, cancellationToken);
 
         TempData["Message"] = text["Endereço salvo removido."].Value;
-        return RedirectToAction(nameof(Delete));
+        return RedirectToAction(nameof(Index));
     }
 
     [Authorize]
@@ -437,7 +440,7 @@ public sealed class AccountController(
             if (result.Status == ChangePasswordStatus.Changed)
             {
                 TempData["Message"] = text["Senha alterada. As outras sessões abertas foram encerradas."].Value;
-                return RedirectToAction(nameof(Delete));
+                return RedirectToAction(nameof(Index));
             }
 
             switch (result.Status)

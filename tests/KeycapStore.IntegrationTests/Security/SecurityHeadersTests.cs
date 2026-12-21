@@ -67,7 +67,7 @@ public partial class SecurityHeadersTests(PostgresFixture postgres) : IClassFixt
         await using var factory = await postgres.CreateMigratedFactoryAsync();
         var client = await PageClient.LoggedInAsync(factory, "csp-conta@example.com");
 
-        var html = await client.GetStringAsync("/Account/Delete");
+        var html = await client.GetStringAsync("/Account");
 
         Assert.Contains("data-confirm=", html);
         Assert.DoesNotMatch(InlineScript(), html);

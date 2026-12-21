@@ -24,7 +24,7 @@ public class GoogleAccountTests(PostgresFixture postgres) : IClassFixture<Postgr
     }
 
     private static Task<HttpResponseMessage> LinkGoogleAsync(HttpClient client) =>
-        GoThroughGoogleAsync(client, "/Account/Delete", "/Account/LinkGoogle");
+        GoThroughGoogleAsync(client, "/Account", "/Account/LinkGoogle");
 
     private static Task<HttpResponseMessage> SignInWithGoogleAsync(HttpClient client) =>
         GoThroughGoogleAsync(client, "/Account/Login", "/Account/ExternalLogin");
@@ -38,11 +38,11 @@ public class GoogleAccountTests(PostgresFixture postgres) : IClassFixture<Postgr
     }
 
     private static async Task<string> MyAccountAsync(HttpClient client) =>
-        WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
 
     private static async Task<HttpResponseMessage> DeleteAsync(HttpClient client, string confirmation)
     {
-        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account/Delete"));
+        var token = PageClient.TokenFrom(await client.GetStringAsync("/Account"));
         return await client.PostAsync("/Account/Delete", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["Confirmation"] = confirmation,

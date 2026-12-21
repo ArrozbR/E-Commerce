@@ -9,7 +9,7 @@
     @if (ViewData["CanChange"] is not true)
     {
         <p data-change-email-blocked>@Localizer["Esta conta não troca o e-mail por aqui: contas que entram só pelo Google usam o e-mail do Google, e contas de administrador são cuidadas pelo servidor."]</p>
-        <a asp-action="Delete" class="btn btn-secondary">@Localizer["Voltar para Minha conta"]</a>
+        <a asp-action="Index" class="btn btn-secondary">@Localizer["Voltar para Minha conta"]</a>
     }
     else
     {
@@ -31,7 +31,7 @@
 
             <div class="flex flex-wrap gap-3">
                 <button type="submit" class="btn btn-primary">@Localizer["Enviar o link"]</button>
-                <a asp-action="Delete" class="btn btn-link">@Localizer["Voltar para Minha conta"]</a>
+                <a asp-action="Index" class="btn btn-link">@Localizer["Voltar para Minha conta"]</a>
             </div>
         </form>
     }

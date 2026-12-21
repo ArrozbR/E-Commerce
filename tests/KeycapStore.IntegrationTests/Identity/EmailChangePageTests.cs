@@ -56,7 +56,7 @@ public partial class EmailChangePageTests(PostgresFixture postgres) : IClassFixt
         await using var factory = await postgres.CreateMigratedFactoryAsync(new FakeEmailSender());
         var client = await PageClient.LoggedInAsync(factory, "troca-botao@example.com");
 
-        var html = await client.GetStringAsync("/Account/Delete");
+        var html = await client.GetStringAsync("/Account");
 
         Assert.Contains("data-change-email-link", html);
         Assert.Contains("href=\"/Account/ChangeEmail\"", html);
@@ -73,7 +73,7 @@ public partial class EmailChangePageTests(PostgresFixture postgres) : IClassFixt
 
         var asked = await AskAsync(session, newEmail);
         Assert.Equal(HttpStatusCode.Redirect, asked.StatusCode);
-        Assert.Contains("Enviamos um link para o e-mail novo", WebUtility.HtmlDecode(await session.GetStringAsync("/Account/Delete")));
+        Assert.Contains("Enviamos um link para o e-mail novo", WebUtility.HtmlDecode(await session.GetStringAsync("/Account")));
         Assert.Equal(HttpStatusCode.Redirect, await LoginAsync(factory, oldEmail));
 
         var confirmPath = await ConfirmPathAsync(factory, sender, newEmail);
@@ -92,7 +92,7 @@ public partial class EmailChangePageTests(PostgresFixture postgres) : IClassFixt
         Assert.Equal(HttpStatusCode.Redirect, await LoginAsync(factory, newEmail));
         Assert.Equal(HttpStatusCode.OK, await LoginAsync(factory, oldEmail));
 
-        var old = await session.GetAsync("/Account/Delete");
+        var old = await session.GetAsync("/Account");
         Assert.Equal(HttpStatusCode.Redirect, old.StatusCode);
         Assert.Contains("/Account/Login", old.Headers.Location!.OriginalString);
 

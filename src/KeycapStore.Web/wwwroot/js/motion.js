@@ -25,6 +25,10 @@
         }
 
         root.classList.add("motion-ready");
+        if (items.length === 0) {
+            return;
+        }
+
         gsap.set(items, { y: 28 });
 
         const show = (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 });
@@ -171,6 +175,10 @@
                 const role = key.dataset.role;
                 const parts = [[key.querySelectorAll(".keycap-cap"), caps[role]], [key.querySelectorAll(".keycap-legend"), legends[role]]];
                 parts.forEach(([elements, color]) => {
+                    if (elements.length === 0) {
+                        return;
+                    }
+
                     if (animate) {
                         gsap.to(elements, { fill: color, duration: 0.7, ease: "power2.out" });
                     } else {
@@ -415,7 +423,7 @@
 
     function enhance(container) {
         const items = container.querySelectorAll("[data-reveal]");
-        if (animate && root.classList.contains("motion-ready")) {
+        if (items.length > 0 && animate && root.classList.contains("motion-ready")) {
             gsap.fromTo(items, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.05 });
         } else {
             items.forEach((item) => {

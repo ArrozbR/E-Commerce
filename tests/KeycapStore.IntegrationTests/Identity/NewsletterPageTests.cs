@@ -41,7 +41,7 @@ public class NewsletterPageTests(PostgresFixture postgres) : IClassFixture<Postg
         await client.PostAsync("/Account/Newsletter", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["receive"] = receive ? "true" : "false",
-            ["__RequestVerificationToken"] = PageClient.TokenFrom(await client.GetStringAsync("/Account/Delete")),
+            ["__RequestVerificationToken"] = PageClient.TokenFrom(await client.GetStringAsync("/Account")),
         }));
 
     [Fact]
@@ -76,17 +76,17 @@ public class NewsletterPageTests(PostgresFixture postgres) : IClassFixture<Postg
         const string email = "conta-novidades@example.com";
         var client = await PageClient.LoggedInAsync(factory, email);
 
-        Assert.Contains("data-newsletter-off", await client.GetStringAsync("/Account/Delete"));
+        Assert.Contains("data-newsletter-off", await client.GetStringAsync("/Account"));
 
         var on = await ToggleAsync(client, receive: true);
         Assert.Equal(HttpStatusCode.Redirect, on.StatusCode);
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
         Assert.Contains("data-newsletter-on", page);
         Assert.Contains("Novidades ligadas.", page);
         Assert.True(await SubscribedAsync(factory, email));
 
         await ToggleAsync(client, receive: false);
-        Assert.Contains("data-newsletter-off", await client.GetStringAsync("/Account/Delete"));
+        Assert.Contains("data-newsletter-off", await client.GetStringAsync("/Account"));
         Assert.False(await SubscribedAsync(factory, email));
     }
 

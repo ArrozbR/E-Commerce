@@ -62,7 +62,7 @@ public class AccountAddressPageTests(PostgresFixture postgres) : IClassFixture<P
         await using var factory = await postgres.CreateMigratedFactoryAsync();
         var client = await PageClient.LoggedInAsync(factory, "oferece-cadastro@example.com");
 
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete"));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Account"));
 
         Assert.Contains("Cadastrar endereço", html);
     }
@@ -76,8 +76,8 @@ public class AccountAddressPageTests(PostgresFixture postgres) : IClassFixture<P
         var response = await PostCuritibaAsync(client, "80020-310");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/Account/Delete", response.Headers.Location?.OriginalString);
-        Assert.Contains("Endereço salvo.", WebUtility.HtmlDecode(await client.GetStringAsync("/Account/Delete")));
+        Assert.Equal("/Account", response.Headers.Location?.OriginalString);
+        Assert.Contains("Endereço salvo.", WebUtility.HtmlDecode(await client.GetStringAsync("/Account")));
 
         var checkout = WebUtility.HtmlDecode(await client.GetStringAsync("/Checkout"));
         Assert.Contains("value=\"Rua XV de Novembro\"", checkout);
