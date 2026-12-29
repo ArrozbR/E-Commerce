@@ -84,4 +84,60 @@ public class AdminOrderPageTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Contains("Rua XV de Novembro, 200", html);
         Assert.DoesNotContain(unpaid.ToString(), html);
     }
+
+    private static async Task<Guid> SaveOrderAsync(WebApplicationFactory<Program> factory, Action<Order> advance)
+    {
+        var address = new ShippingAddress("Destinatário Etapa", "Rua XV de Novembro", "200", null, "Centro", "Curitiba", "PR", "80020310");
+        var order = new Order("customer-admin-stages", DateTimeOffset.UtcNow, [new OrderItem(KitAurora, "Kit Aurora (base)", 349.90m, 1)], address, TestShipping.Pac);
+        order.ConfirmPayment("pi_test_stage");
+        advance(order);
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Orders.Add(order);
+        await db.SaveChangesAsync();
+
+        return order.Id;
+    }
+
+    private static string StageOf(string html, Guid orderId)
+    {
+        const string Marker = "data-shipping-section=\"";
+        var card = html.IndexOf($"data-admin-order=\"{orderId}\"", StringComparison.Ordinal);
+        Assert.NotEqual(-1, card);
+        var start = html.LastIndexOf(Marker, card, StringComparison.Ordinal);
+        Assert.NotEqual(-1, start);
+        start += Marker.Length;
+
+        return html[start..html.IndexOf('"', start)];
+    }
+
+    [Fact]
+    public async Task Index_OrdersInEachStage_AreCardsInsideTheirOwnSection()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var toPick = await SaveOrderAsync(factory, _ => { });
+        var picking = await SaveOrderAsync(factory, o => o.StartPicking());
+        var shipped = await SaveOrderAsync(factory, o =>
+        {
+            o.StartPicking();
+            o.MarkShipped("BR123456789");
+        });
+        var withdrawn = await SaveOrderAsync(factory, o =>
+        {
+            o.StartPicking();
+            o.MarkShipped("BR123456789");
+            o.MarkDelivered(DateTimeOffset.UtcNow);
+            o.Withdraw(DateTimeOffset.UtcNow);
+        });
+        var client = await AdminClientAsync(factory, "admin-etapas@example.com");
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/admin/orders"));
+
+        Assert.DoesNotContain("<table", html);
+        Assert.Equal("to-pick", StageOf(html, toPick));
+        Assert.Equal("picking", StageOf(html, picking));
+        Assert.Equal("shipped", StageOf(html, shipped));
+        Assert.Equal("returns", StageOf(html, withdrawn));
+    }
 }
