@@ -222,6 +222,10 @@ namespace KeycapStore.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -805,6 +809,10 @@ namespace KeycapStore.Infrastructure.Persistence.Migrations
 
                             b1.Property<int>("Quantity")
                                 .HasColumnType("integer");
+
+                            b1.Property<decimal>("UnitDiscount")
+                                .HasPrecision(10, 2)
+                                .HasColumnType("numeric(10,2)");
 
                             b1.Property<decimal>("UnitPrice")
                                 .HasPrecision(10, 2)

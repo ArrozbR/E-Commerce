@@ -49,6 +49,8 @@ internal sealed class PersonalDataExport(AppDbContext db, UserManager<IdentityUs
             o.Total,
             o.ShippingAddress,
             o.TrackingCode,
-            o.Language))], alerts, newsletter);
+            o.Language,
+            o.CouponCode,
+            o.Discount))], alerts, newsletter);
     }
 }

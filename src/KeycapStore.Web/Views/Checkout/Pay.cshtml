@@ -46,6 +46,13 @@
             }
         </ul>
         <dl class="summary-list">
+            @if (order.Discount > 0)
+            {
+                <div data-summary-discount>
+                    <dt>@Localizer["Cupom {0}", order.CouponCode!]</dt>
+                    <dd>−@Display.Price(order.Discount)</dd>
+                </div>
+            }
             <div>
                 <dt>@Localizer["Frete"]</dt>
                 <dd>@(order.ShippingFee == 0 ? Localizer["Grátis"].Value : Display.Price(order.ShippingFee))</dd>

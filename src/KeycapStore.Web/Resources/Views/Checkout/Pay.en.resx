@@ -57,4 +57,7 @@
   <data name="Total" xml:space="preserve">
     <value>Total</value>
   </data>
+  <data name="Cupom {0}" xml:space="preserve">
+    <value>Coupon {0}</value>
+  </data>
 </root>

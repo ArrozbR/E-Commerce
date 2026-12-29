@@ -471,4 +471,16 @@
   <data name="Reposição desligada para este kit." xml:space="preserve">
     <value>Restock turned off for this kit.</value>
   </data>
+  <data name="Cupom inválido." xml:space="preserve">
+    <value>Invalid coupon.</value>
+  </data>
+  <data name="Este cupom é só para a primeira compra." xml:space="preserve">
+    <value>This coupon is for the first purchase only.</value>
+  </data>
+  <data name="Cupom de desconto (opcional)" xml:space="preserve">
+    <value>Discount coupon (optional)</value>
+  </data>
+  <data name="Use no máximo 30 caracteres." xml:space="preserve">
+    <value>Use at most 30 characters.</value>
+  </data>
 </root>

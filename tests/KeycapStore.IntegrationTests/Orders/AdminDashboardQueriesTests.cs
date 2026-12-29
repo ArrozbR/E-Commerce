@@ -1,4 +1,4 @@
-using KeycapStore.Application.Orders;
+﻿using KeycapStore.Application.Orders;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
 using KeycapStore.Infrastructure.Persistence;
@@ -246,6 +246,31 @@ public class AdminDashboardQueriesTests(PostgresFixture postgres) : IClassFixtur
                 after.Picking - before.Picking,
                 after.Shipped - before.Shipped,
                 after.ReturnsToConfirm - before.ReturnsToConfirm));
+    }
+
+    [Fact]
+    public async Task GetAsync_OrderWithACoupon_CountsWhatWasCharged_InSalesTopSellersAndAttention()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var now = Utc(2033, 9, 10, 15);
+        var kit = await SaveProductAsync(factory, "Kit Painel Cupom");
+        var paid = new Order($"painel-{Guid.NewGuid():N}", now.AddHours(-1), [new OrderItem(kit.Id, kit.Name, kit.Price, 2)], Curitiba, TestShipping.Pac, coupon: Coupon.FirstPurchase);
+        paid.ConfirmPayment();
+        var cancelled = new Order($"painel-{Guid.NewGuid():N}", now.AddHours(-2), [new OrderItem(kit.Id, kit.Name, kit.Price, 1)], Curitiba, TestShipping.Pac, coupon: Coupon.FirstPurchase);
+        Cancelled(cancelled);
+        foreach (var order in new[] { paid, cancelled })
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Orders.Add(order);
+            await db.SaveChangesAsync();
+        }
+
+        var dashboard = await DashboardAsync(factory, now);
+
+        Assert.Equal(new SalesFigures(1, 195m), dashboard.Today.Sales);
+        Assert.Equal(180m, Assert.Single(dashboard.TopSellers, t => t.ProductId == kit.Id).Revenue);
+        Assert.Equal(105m, Assert.Single(dashboard.NeedsAttention, o => o.Id == cancelled.Id).Total);
     }
 
     [Fact]

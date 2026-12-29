@@ -83,10 +83,15 @@ public sealed class CheckoutController(
 
         var address = model.ToShippingAddress();
 
-        var result = await checkout.PlaceOrderAsync(CustomerId, address, model.ShippingServiceId!.Value, CultureInfo.CurrentUICulture.Name, cancellationToken);
+        var result = await checkout.PlaceOrderAsync(CustomerId, address, model.ShippingServiceId!.Value, CultureInfo.CurrentUICulture.Name, model.CouponCode, cancellationToken);
 
         if (!result.Succeeded)
         {
+            if (result.Failure is PlaceOrderFailure.CouponInvalid or PlaceOrderFailure.CouponFirstPurchaseOnly)
+            {
+                return await WithShippingOptionsAsync(model, cancellationToken);
+            }
+
             ModelState.AddModelError(string.Empty, FailureMessage(result.Failure, result.ProductName));
             return result.Failure is PlaceOrderFailure.ShippingOptionGone or PlaceOrderFailure.CartChanged
                 ? await WithShippingOptionsAsync(model, cancellationToken)
@@ -136,7 +141,25 @@ public sealed class CheckoutController(
             ModelState.AddModelError(string.Empty, FailureMessage(quote.Failure, null));
         }
 
+        await ApplyCouponAsync(model, cancellationToken);
+
         return await CheckoutViewAsync(model, cancellationToken);
+    }
+
+    private async Task ApplyCouponAsync(CheckoutViewModel model, CancellationToken cancellationToken)
+    {
+        if (ModelState.GetFieldValidationState(nameof(CheckoutViewModel.CouponCode)) == ModelValidationState.Invalid)
+        {
+            return;
+        }
+
+        var check = await checkout.CheckCouponAsync(CustomerId, model.CouponCode, cancellationToken);
+        if (check.Failure is { } failure)
+        {
+            ModelState.AddModelError(nameof(CheckoutViewModel.CouponCode), FailureMessage(failure, null));
+        }
+
+        model.AppliedCoupon = check.Coupon;
     }
 
     private async Task<ViewResult> TooManyQuotesAsync(CheckoutViewModel model, CancellationToken cancellationToken)
@@ -156,7 +179,7 @@ public sealed class CheckoutController(
     }
 
     private bool AddressIsValid() => ModelState
-        .Where(entry => entry.Key != nameof(CheckoutViewModel.ShippingServiceId))
+        .Where(entry => entry.Key is not (nameof(CheckoutViewModel.ShippingServiceId) or nameof(CheckoutViewModel.CouponCode)))
         .All(entry => entry.Value!.ValidationState != ModelValidationState.Invalid);
 
     private string FailureMessage(PlaceOrderFailure? failure, string? productName) => (failure switch
@@ -172,6 +195,8 @@ public sealed class CheckoutController(
         PlaceOrderFailure.QuantityLimit => text["{0} passa do limite de {1} unidades por pedido. Diminua a quantidade no carrinho.", productName!, Cart.MaxQuantityPerItem],
         PlaceOrderFailure.OpenOrderExists => text["Você já tem um pedido aguardando pagamento. Pague ou espere ele expirar (em Meus pedidos) antes de fazer outro."],
         PlaceOrderFailure.CartChanged => text["Seu carrinho mudou enquanto o frete era calculado. Confira as opções de frete de novo."],
+        PlaceOrderFailure.CouponInvalid => text["Cupom inválido."],
+        PlaceOrderFailure.CouponFirstPurchaseOnly => text["Este cupom é só para a primeira compra."],
         _ => text["Não foi possível finalizar o pedido."],
     }).Value;
 }

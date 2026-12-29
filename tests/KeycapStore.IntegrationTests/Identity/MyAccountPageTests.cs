@@ -26,9 +26,9 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
         return (await scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>().FindByEmailAsync(email))!.Id;
     }
 
-    private static async Task<Guid> SaveOrderAsync(WebApplicationFactory<Program> factory, string customerId, DateTimeOffset createdAt)
+    private static async Task<Guid> SaveOrderAsync(WebApplicationFactory<Program> factory, string customerId, DateTimeOffset createdAt, Coupon? coupon = null)
     {
-        var order = new Order(customerId, createdAt, [new OrderItem(Guid.Parse("6f1c2a7e-3b4d-4c8a-9e21-0a1b2c3d4e01"), "Kit Aurora (base)", 349.90m, 1)], Curitiba, TestShipping.Pac);
+        var order = new Order(customerId, createdAt, [new OrderItem(Guid.Parse("6f1c2a7e-3b4d-4c8a-9e21-0a1b2c3d4e01"), "Kit Aurora (base)", 349.90m, 1)], Curitiba, TestShipping.Pac, coupon: coupon);
         order.ConfirmPayment();
 
         await using var scope = factory.Services.CreateAsyncScope();
@@ -207,7 +207,7 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
         await using var factory = await postgres.CreateMigratedFactoryAsync();
         var client = await PageClient.LoggedInAsync(factory, "meus-dados@example.com");
         var customerId = await UserIdAsync(factory, "meus-dados@example.com");
-        var mine = await SaveOrderAsync(factory, customerId, DateTimeOffset.UtcNow);
+        var mine = await SaveOrderAsync(factory, customerId, DateTimeOffset.UtcNow, Coupon.FirstPurchase);
         await PageClient.LoggedInAsync(factory, "outros-dados@example.com");
         var someoneElses = await SaveOrderAsync(factory, await UserIdAsync(factory, "outros-dados@example.com"), DateTimeOffset.UtcNow);
         await using (var scope = factory.Services.CreateAsyncScope())
@@ -227,6 +227,9 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
         var order = Assert.Single(data.GetProperty("orders").EnumerateArray());
         Assert.Equal(mine, order.GetProperty("id").GetGuid());
         Assert.Equal("Kit Aurora (base)", order.GetProperty("items")[0].GetProperty("productName").GetString());
+        Assert.Equal("PRIMEIRA10", order.GetProperty("couponCode").GetString());
+        Assert.Equal(34.99m, order.GetProperty("discount").GetDecimal());
+        Assert.Equal(329.91m, order.GetProperty("total").GetDecimal());
         Assert.DoesNotContain(someoneElses.ToString(), json);
     }
 

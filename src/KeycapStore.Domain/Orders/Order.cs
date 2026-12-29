@@ -19,7 +19,10 @@ public sealed class Order
     public string? ShippingService { get; private set; }
     public int? ShippingDeliveryDays { get; private set; }
     public DateTimeOffset? PreOrderShipsAt { get; private set; }
-    public decimal Total => Items.Sum(i => i.LineTotal) + ShippingFee;
+    public string? CouponCode { get; private set; }
+    public decimal Subtotal => Items.Sum(i => i.LineTotal);
+    public decimal Discount => Items.Sum(i => i.LineDiscount);
+    public decimal Total => Subtotal - Discount + ShippingFee;
     public string? StripeSessionId { get; private set; }
     public string? StripePaymentIntentId { get; private set; }
     public string? TrackingCode { get; private set; }
@@ -39,7 +42,8 @@ public sealed class Order
         ShippingAddress shippingAddress,
         ShippingChoice shipping,
         string language = DefaultLanguage,
-        DateTimeOffset? preOrderShipsAt = null)
+        DateTimeOffset? preOrderShipsAt = null,
+        Coupon? coupon = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(customerId);
         ArgumentNullException.ThrowIfNull(shippingAddress);
@@ -57,6 +61,16 @@ public sealed class Order
         if (_items.DistinctBy(i => i.ProductId).Count() != _items.Count)
         {
             throw new ArgumentException("O mesmo produto aparece mais de uma vez no pedido.", nameof(items));
+        }
+
+        if (coupon is not null)
+        {
+            foreach (var item in _items)
+            {
+                item.ApplyDiscount(coupon.UnitDiscount(item.UnitPrice));
+            }
+
+            CouponCode = coupon.Code;
         }
 
         Id = Guid.NewGuid();

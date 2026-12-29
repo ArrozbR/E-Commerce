@@ -32,6 +32,26 @@ public class StripeCheckoutSessionFactoryTests
     }
 
     [Fact]
+    public void LineItems_WithACoupon_GoWithTheDiscountedPrice_AndTheShippingWhole()
+    {
+        var order = new Order("customer-1", CreatedAt,
+        [
+            new OrderItem(Guid.NewGuid(), "Kit Brasa (base)", 329.90m, 2),
+            new OrderItem(Guid.NewGuid(), "Kit Brasa (teclas de função)", 89.90m, 1),
+        ], new ShippingAddress("Bruno Lima", "Rua XV de Novembro", "200", null, "Centro", "Curitiba", "PR", "80020310"), TestShipping.Pac, coupon: Coupon.FirstPurchase);
+
+        var options = StripeCheckoutSessionFactory.BuildOptions(order, "cliente@example.com", Return);
+
+        Assert.Equal(29691, options.LineItems[0].PriceData.UnitAmount);
+        Assert.Equal(2, options.LineItems[0].Quantity);
+        Assert.Equal(8091, options.LineItems[1].PriceData.UnitAmount);
+        Assert.Equal(1500, Assert.Single(options.LineItems, l => l.PriceData.ProductData.Name == "Frete").PriceData.UnitAmount);
+        var total = options.LineItems.Sum(l => l.PriceData.UnitAmount!.Value * l.Quantity!.Value);
+        Assert.Equal(StripeCheckoutSessionFactory.ToCents(order.Total), total);
+        Assert.Equal(68973, total);
+    }
+
+    [Fact]
     public void ShippingFee_BecomesALineItem_OnlyWhenItIsNotFree()
     {
         var paid = StripeCheckoutSessionFactory.BuildOptions(OrderTo("PR"), "cliente@example.com", Return);

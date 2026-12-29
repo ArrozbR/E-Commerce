@@ -66,3 +66,4 @@ Cada arquivo registra **uma** decisão importante: contexto, decisão, alternati
 | [0056](0056-painel-do-admin.md) | Painel do admin: vendas em duas subabas, período com seletor, mais vendidos, fila de envio, reembolso travado e estoque baixo |
 | [0057](0057-loja-fica-em-modo-teste.md) | A loja fica em modo teste: sem go-live (o checklist do §11 vira registro, as pendências "para o go-live" ficam adormecidas) |
 | [0058](0058-extrato-e-reposicao-de-estoque.md) | Extrato do estoque (todo movimento anotado na mesma transação) e reposição automática até um nível por kit, a cada 2 semanas |
+| [0059](0059-cupom-de-primeira-compra.md) | Cupom de primeira compra `PRIMEIRA10`: 10% dos itens calculados pela loja e guardados em cada item do pedido; a Stripe recebe os preços já com desconto |

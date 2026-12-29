@@ -31,7 +31,9 @@ internal sealed class AdminOrderQueries(AppDbContext db) : IAdminOrderQueries
                 o.TrackingCode,
                 o.ShippingService,
                 o.PreOrderShipsAt,
-                outcomes.GetValueOrDefault(o.Id)))
+                outcomes.GetValueOrDefault(o.Id),
+                o.Discount,
+                o.CouponCode))
             .ToList();
     }
 }

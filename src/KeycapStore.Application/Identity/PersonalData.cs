@@ -30,4 +30,6 @@ public sealed record PersonalOrder(
     decimal Total,
     ShippingAddress ShippingAddress,
     string? TrackingCode,
-    string Language);
+    string Language,
+    string? CouponCode = null,
+    decimal Discount = 0m);
