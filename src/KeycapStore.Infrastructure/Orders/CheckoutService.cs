@@ -1,7 +1,9 @@
-﻿using KeycapStore.Application.Orders;
+﻿using KeycapStore.Application.Catalog;
+using KeycapStore.Application.Orders;
 using KeycapStore.Application.Payments;
 using KeycapStore.Domain.Carts;
 using KeycapStore.Domain.Orders;
+using KeycapStore.Infrastructure.Catalog;
 using KeycapStore.Infrastructure.Payments;
 using KeycapStore.Infrastructure.Persistence;
 
@@ -132,6 +134,11 @@ internal sealed class CheckoutService(
         db.Orders.Add(order);
         db.Carts.Remove(cart);
 
+        foreach (var item in order.Items)
+        {
+            db.RecordStockMovement(item.ProductId, -item.Quantity, StockMovementReason.Reserved, now, order.Id);
+        }
+
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -165,7 +172,7 @@ internal sealed class CheckoutService(
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
             order.MarkFailed();
-            await db.ReleaseStockAsync(order, cancellationToken);
+            await db.ReleaseStockAsync(order, clock.GetUtcNow(), cancellationToken);
 
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

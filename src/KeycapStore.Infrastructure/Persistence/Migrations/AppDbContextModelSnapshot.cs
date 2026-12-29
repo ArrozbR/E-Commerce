@@ -17,7 +17,7 @@ namespace KeycapStore.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -315,6 +315,38 @@ namespace KeycapStore.Infrastructure.Persistence.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("stock_alerts", (string)null);
+                });
+
+            modelBuilder.Entity("KeycapStore.Infrastructure.Catalog.StockMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId", "OccurredAt");
+
+                    b.ToTable("stock_movements", (string)null);
                 });
 
             modelBuilder.Entity("KeycapStore.Infrastructure.Notifications.NewsletterSubscription", b =>
@@ -852,6 +884,20 @@ namespace KeycapStore.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("KeycapStore.Infrastructure.Catalog.StockAlert", b =>
                 {
+                    b.HasOne("KeycapStore.Domain.Catalog.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KeycapStore.Infrastructure.Catalog.StockMovement", b =>
+                {
+                    b.HasOne("KeycapStore.Domain.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("KeycapStore.Domain.Catalog.Product", null)
                         .WithMany()
                         .HasForeignKey("ProductId")

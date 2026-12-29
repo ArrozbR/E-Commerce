@@ -23,6 +23,7 @@ internal sealed class ProductAdminService(AppDbContext db, TimeProvider clock) :
         var product = new Product(name, price, stock, package);
 
         db.Products.Add(product);
+        RecordCreation(product);
         await db.SaveChangesAsync(cancellationToken);
 
         return product.Id;
@@ -33,6 +34,7 @@ internal sealed class ProductAdminService(AppDbContext db, TimeProvider clock) :
         var product = Product.ForPreOrder(name, price, slots, package, preOrder, clock.GetUtcNow());
 
         db.Products.Add(product);
+        RecordCreation(product);
         await db.SaveChangesAsync(cancellationToken);
 
         return product.Id;
@@ -84,12 +86,18 @@ internal sealed class ProductAdminService(AppDbContext db, TimeProvider clock) :
     {
         ArgumentOutOfRangeException.ThrowIfZero(delta);
 
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
         var adjusted = await db.Products
             .Where(p => p.Id == productId && p.Stock + delta >= 0)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock + delta), cancellationToken);
 
         if (adjusted == 1)
         {
+            db.RecordStockMovement(productId, delta, StockMovementReason.Adjusted, clock.GetUtcNow());
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
             return StockAdjustmentResult.Adjusted;
         }
 
@@ -99,6 +107,36 @@ internal sealed class ProductAdminService(AppDbContext db, TimeProvider clock) :
         }
 
         return StockAdjustmentResult.WouldGoNegative;
+    }
+
+    public async Task<StockStatement> GetStockStatementAsync(Guid productId, CancellationToken cancellationToken = default)
+    {
+        var product = await db.Products
+            .AsNoTracking()
+            .Where(p => p.Id == productId)
+            .Select(p => new { p.Name, p.Stock })
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw new ProductNotFoundException(productId);
+
+        var movements = db.StockMovements.AsNoTracking().Where(m => m.ProductId == productId);
+        var total = await movements.SumAsync(m => m.Quantity, cancellationToken);
+        var count = await movements.CountAsync(cancellationToken);
+        var latest = await movements
+            .OrderByDescending(m => m.OccurredAt)
+            .ThenByDescending(m => m.Quantity)
+            .Take(StockStatement.MaxShown)
+            .Select(m => new StockMovementView(m.OccurredAt, m.Quantity, m.Reason, m.OrderId))
+            .ToListAsync(cancellationToken);
+
+        return new StockStatement(productId, product.Name, product.Stock, total, count, latest);
+    }
+
+    private void RecordCreation(Product product)
+    {
+        if (product.Stock > 0)
+        {
+            db.RecordStockMovement(product.Id, product.Stock, StockMovementReason.Created, clock.GetUtcNow());
+        }
     }
 
     private async Task ApplyAsync(Guid productId, Action<Product> change, CancellationToken cancellationToken)

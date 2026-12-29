@@ -138,4 +138,7 @@
   <data name="Visual do kit" xml:space="preserve">
     <value>Kit look</value>
   </data>
+  <data name="Ver extrato" xml:space="preserve">
+    <value>View statement</value>
+  </data>
 </root>

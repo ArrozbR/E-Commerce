@@ -44,6 +44,8 @@ public class ProductAdminServiceTests(PostgresFixture postgres) : IClassFixture<
         Assert.Equal(199.90m, product.Price);
         Assert.Equal(7, product.Stock);
         Assert.True(product.IsActive);
+        Assert.Equal([(StockMovementReason.Created, 7)], await StockLedger.MovementsAsync(factory, productId));
+        await StockLedger.AssertBalancedAsync(factory, productId);
     }
 
     [Fact]
@@ -87,6 +89,11 @@ public class ProductAdminServiceTests(PostgresFixture postgres) : IClassFixture<
 
         Assert.Equal(StockAdjustmentResult.Adjusted, await RunAsync(factory, s => s.AdjustStockAsync(productId, -3)));
         Assert.Equal(12, (await ProductAsync(factory, productId)).Stock);
+
+        Assert.Equal(
+            [(StockMovementReason.Created, 5), (StockMovementReason.Adjusted, -3), (StockMovementReason.Adjusted, 10)],
+            await StockLedger.MovementsAsync(factory, productId));
+        await StockLedger.AssertBalancedAsync(factory, productId);
     }
 
     [Fact]
@@ -107,6 +114,7 @@ public class ProductAdminServiceTests(PostgresFixture postgres) : IClassFixture<
 
         Assert.Equal(StockAdjustmentResult.WouldGoNegative, await RunAsync(factory, s => s.AdjustStockAsync(productId, -6)));
         Assert.Equal(5, (await ProductAsync(factory, productId)).Stock);
+        Assert.Equal([(StockMovementReason.Created, 5)], await StockLedger.MovementsAsync(factory, productId));
     }
 
     [Fact]
@@ -135,6 +143,8 @@ public class ProductAdminServiceTests(PostgresFixture postgres) : IClassFixture<
         await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => RunAsync(factory, s => s.AdjustStockAsync(productId, 1))));
 
         Assert.Equal(10, (await ProductAsync(factory, productId)).Stock);
+        Assert.Equal(10, (await StockLedger.MovementsAsync(factory, productId)).Count(m => m == (StockMovementReason.Adjusted, 1)));
+        await StockLedger.AssertBalancedAsync(factory, productId);
     }
 
     [Fact]
@@ -148,6 +158,8 @@ public class ProductAdminServiceTests(PostgresFixture postgres) : IClassFixture<
         Assert.Equal(5, results.Count(r => r == StockAdjustmentResult.Adjusted));
         Assert.Equal(5, results.Count(r => r == StockAdjustmentResult.WouldGoNegative));
         Assert.Equal(0, (await ProductAsync(factory, productId)).Stock);
+        Assert.Equal(5, (await StockLedger.MovementsAsync(factory, productId)).Count(m => m == (StockMovementReason.Adjusted, -1)));
+        await StockLedger.AssertBalancedAsync(factory, productId);
     }
 
     [Fact]

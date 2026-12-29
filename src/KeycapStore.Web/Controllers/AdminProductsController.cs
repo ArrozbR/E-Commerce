@@ -26,6 +26,14 @@ public sealed class AdminProductsController(IProductAdminService products, IStri
         return View(list);
     }
 
+    [HttpGet("{id:guid}/stock")]
+    public async Task<IActionResult> Stock(Guid id, CancellationToken cancellationToken)
+    {
+        var statement = await products.GetStockStatementAsync(id, cancellationToken);
+
+        return View(statement);
+    }
+
     [HttpPost("")]
     public async Task<IActionResult> Create(NewProductViewModel model, CancellationToken cancellationToken)
     {

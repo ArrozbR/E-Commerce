@@ -94,6 +94,7 @@ Ordem obrigatória:
 - **Ajuste de estoque pelo admin (ADR 0034):** sempre por diferença, `UPDATE products SET stock = stock + @delta WHERE id = @id AND stock + @delta >= 0`. Nunca gravar um valor final de estoque lido antes.
 - **Cancelamento pelo cliente (ADR 0031):** `Cancel()` + liberar estoque, na mesma transação.
 - **Arrependimento (ADR 0032):** a desistência **não** mexe no estoque (o produto está com o cliente). O estoque volta só em `ConfirmReturn()`, se o admin marcar, na mesma transação.
+- **Extrato (ADR 0058):** toda mudança de estoque grava um movimento em `stock_movements` (`RecordStockMovement`) **na mesma transação** da mudança, com o motivo e, quando houver, o pedido. O estoque de um kit é sempre a soma dos movimentos dele (saldo de abertura incluído). Um caminho novo que mexer no estoque precisa anotar e ganhar a conferência nos testes (`StockLedger.AssertBalancedAsync`). Dentro de um *savepoint*, anotar só depois de saber que tudo deu certo: desfazer até o *savepoint* não desfaz o que o EF já está acompanhando.
 - A confirmação de pagamento **não** mexe no estoque (ele já foi reservado). Se a reserva tiver sido liberada: tentar reservar de novo de forma atômica. Se conseguir → `Paid`. Se não → `PaidOutOfStock` → reembolso automático (`refund-{orderId}`) → `Refunded`. Se o reembolso falhar, o pedido continua em `PaidOutOfStock` e gera um alerta.
 
 ## 6. Criação da sessão do Checkout

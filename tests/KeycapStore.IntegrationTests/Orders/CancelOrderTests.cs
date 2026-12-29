@@ -1,5 +1,6 @@
 ﻿using System.Net;
 
+using KeycapStore.Application.Catalog;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
 using KeycapStore.Infrastructure.Persistence;
@@ -69,6 +70,9 @@ public class CancelOrderTests(PostgresFixture postgres) : IClassFixture<Postgres
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal((OrderStatus.Cancelled, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Cancelled, 2)], await StockLedger.MovementsAsync(factory, productId));
+        Assert.Equal(orderId, Assert.Single(await StockLedger.OrdersOfAsync(factory, productId, StockMovementReason.Cancelled)));
+        await StockLedger.AssertBalancedAsync(factory, productId, stockBeforeTheStatement: 3);
     }
 
     [Fact]

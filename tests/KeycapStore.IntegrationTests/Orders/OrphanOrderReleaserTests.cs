@@ -1,4 +1,5 @@
-﻿using KeycapStore.Application.Orders;
+﻿using KeycapStore.Application.Catalog;
+using KeycapStore.Application.Orders;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
 using KeycapStore.Infrastructure.Persistence;
@@ -58,6 +59,8 @@ public class OrphanOrderReleaserTests(PostgresFixture postgres) : IClassFixture<
         await ReleaseAsync(factory);
 
         Assert.Equal((OrderStatus.Failed, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Failed, 2)], await StockLedger.MovementsAsync(factory, productId));
+        await StockLedger.AssertBalancedAsync(factory, productId, stockBeforeTheStatement: 3);
     }
 
     [Fact]
@@ -91,5 +94,6 @@ public class OrphanOrderReleaserTests(PostgresFixture postgres) : IClassFixture<
         await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => ReleaseAsync(factory)));
 
         Assert.Equal((OrderStatus.Failed, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Failed, 2)], await StockLedger.MovementsAsync(factory, productId));
     }
 }

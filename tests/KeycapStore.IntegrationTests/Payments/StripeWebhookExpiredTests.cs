@@ -2,6 +2,7 @@
 using System.Text;
 
 using KeycapStore.Application.Carts;
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Orders;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
@@ -67,6 +68,9 @@ public class StripeWebhookExpiredTests(PostgresFixture postgres) : IClassFixture
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal((OrderStatus.Expired, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Reserved, -2), (StockMovementReason.Expired, 2)], await StockLedger.MovementsAsync(factory, productId));
+        Assert.Equal(orderId, Assert.Single(await StockLedger.OrdersOfAsync(factory, productId, StockMovementReason.Expired)));
+        await StockLedger.AssertBalancedAsync(factory, productId, stockBeforeTheStatement: 5);
     }
 
     [Fact]
@@ -81,6 +85,7 @@ public class StripeWebhookExpiredTests(PostgresFixture postgres) : IClassFixture
 
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.Equal((OrderStatus.Expired, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Reserved, -2), (StockMovementReason.Expired, 2)], await StockLedger.MovementsAsync(factory, productId));
     }
 
     [Fact]
@@ -95,6 +100,8 @@ public class StripeWebhookExpiredTests(PostgresFixture postgres) : IClassFixture
             .Select(i => SendAsync(factory, StripeWebhookSigner.CheckoutExpired($"evt_test_expired_{i}", orderId))));
 
         Assert.Equal((OrderStatus.Expired, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Reserved, -2), (StockMovementReason.Expired, 2)], await StockLedger.MovementsAsync(factory, productId));
+        await StockLedger.AssertBalancedAsync(factory, productId, stockBeforeTheStatement: 5);
     }
 
     [Fact]

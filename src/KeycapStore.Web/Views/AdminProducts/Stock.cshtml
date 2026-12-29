@@ -1,0 +1,97 @@
+@using System.Globalization
+@using KeycapStore.Application.Catalog
+@using Microsoft.AspNetCore.Html
+@model StockStatement
+@{
+    ViewData["Title"] = Localizer["Extrato do estoque"].Value;
+}
+
+<a asp-action="Index" class="text-sm font-medium">&larr; @Localizer["Produtos"]</a>
+
+<h1 class="mb-1 mt-3">@Localizer["Extrato do estoque"]</h1>
+<p class="mb-8 text-muted" data-statement-product>@Model.ProductName</p>
+
+<section class="card mb-8" aria-labelledby="balance-title" data-stock-balance="@(Model.Balanced ? "ok" : "mismatch")">
+    <h2 id="balance-title" class="mt-0 text-lg">@Localizer["Conferência"]</h2>
+    <dl class="m-0 grid gap-4 sm:grid-cols-3">
+        <div>
+            <dt class="text-sm text-muted">@Localizer["Estoque atual"]</dt>
+            <dd class="m-0 font-display text-2xl font-semibold" data-statement-stock>@Model.Stock</dd>
+        </div>
+        <div>
+            <dt class="text-sm text-muted">@Localizer["Soma dos movimentos"]</dt>
+            <dd class="m-0 font-display text-2xl font-semibold" data-statement-total>@Model.MovementsTotal</dd>
+        </div>
+        <div>
+            <dt class="text-sm text-muted">@Localizer["Resultado"]</dt>
+            <dd class="m-0 mt-1">
+                @if (Model.Balanced)
+                {
+                    <span class="badge badge-success">@Localizer["Confere"]</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">@Localizer["Não confere"]</span>
+                }
+            </dd>
+        </div>
+    </dl>
+    <p class="mb-0 mt-4 text-sm text-muted">@Localizer["O estoque de um kit é sempre a soma dos movimentos dele. Se não conferir, algum caminho mudou o estoque sem anotar."]</p>
+</section>
+
+<section class="card" aria-labelledby="movements-title">
+    <h2 id="movements-title" class="mt-0 text-lg">@Localizer["Movimentos"]</h2>
+    @if (Model.Movements.Count == 0)
+    {
+        <p class="mb-0 text-muted">@Localizer["Nenhum movimento ainda."]</p>
+    }
+    else
+    {
+        @if (Model.Truncated)
+        {
+            <p class="text-sm text-muted">@Localizer["Mostrando os {0} movimentos mais recentes de {1}.", Model.Movements.Count, Model.MovementsCount]</p>
+        }
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Localizer["Data"]</th>
+                        <th scope="col">@Localizer["Movimento"]</th>
+                        <th scope="col" class="text-right">@Localizer["Quantidade"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var movement in Model.Movements)
+                    {
+                        <tr data-movement="@movement.Reason" data-quantity="@movement.Quantity.ToString(CultureInfo.InvariantCulture)">
+                            <td class="whitespace-nowrap">@Display.DateAndTime(movement.OccurredAt)</td>
+                            <td>@Describe(movement)</td>
+                            <td class="whitespace-nowrap text-right font-display font-semibold @(movement.Quantity > 0 ? "text-success" : "text-danger")">@movement.Quantity.ToString("+0;\u22120", CultureInfo.InvariantCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@functions {
+    private IHtmlContent Describe(StockMovementView movement)
+    {
+        var order = movement.OrderId?.ToString()[..8] ?? string.Empty;
+
+        return movement.Reason switch
+        {
+            StockMovementReason.OpeningBalance => Localizer["Saldo de abertura do extrato"],
+            StockMovementReason.Created => Localizer["Kit criado"],
+            StockMovementReason.Reserved => Localizer["Reserva do pedido {0}", order],
+            StockMovementReason.Expired => Localizer["Pedido {0} expirou", order],
+            StockMovementReason.Failed => Localizer["Pagamento do pedido {0} não concluído", order],
+            StockMovementReason.Cancelled => Localizer["Pedido {0} cancelado", order],
+            StockMovementReason.Returned => Localizer["Devolução do pedido {0}", order],
+            StockMovementReason.LateReservation => Localizer["Nova reserva do pedido {0} (pagamento atrasado)", order],
+            StockMovementReason.Adjusted => Localizer["Ajuste do admin"],
+            _ => new HtmlString(movement.Reason.ToString()),
+        };
+    }
+}
