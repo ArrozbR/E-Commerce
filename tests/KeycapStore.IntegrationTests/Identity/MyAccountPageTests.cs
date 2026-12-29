@@ -263,4 +263,27 @@ public class MyAccountPageTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.Contains(">Change password</h1>", password);
         Assert.Contains("New password", password);
     }
+
+    [Fact]
+    public async Task AccountPage_Layout_EachColumnStacksItsOwnCards()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var client = await PageClient.LoggedInAsync(factory, "conta-colunas@example.com");
+
+        var html = await client.GetStringAsync("/Account");
+
+        var order = new[]
+        {
+            "id=\"recent-title\"",
+            "data-account-column=\"left\"",
+            "id=\"address-title\"",
+            "id=\"preferences-title\"",
+            "data-account-column=\"right\"",
+            "id=\"security-title\"",
+            "id=\"data-title\"",
+            "id=\"danger-title\"",
+        }.Select(marker => html.IndexOf(marker, StringComparison.Ordinal)).ToList();
+        Assert.DoesNotContain(-1, order);
+        Assert.Equal(order.Order(), order);
+    }
 }

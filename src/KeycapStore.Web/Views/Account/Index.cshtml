@@ -54,111 +54,115 @@
         }
     </section>
 
-    <section class="card" aria-labelledby="address-title">
-        <h2 id="address-title" class="mt-0">@Localizer["Endereço salvo"]</h2>
-        @if (ViewData["SavedAddress"] is KeycapStore.Domain.Orders.ShippingAddress saved)
-        {
-            <p>
-                @saved.RecipientName<br />
-                @saved.Street, @saved.Number@(saved.Complement is null ? "" : $" - {saved.Complement}")<br />
-                @saved.District, @saved.City - @saved.State<br />
-                @Localizer["CEP {0}", saved.PostalCode.Insert(5, "-")]
-            </p>
-            <p class="text-sm text-muted">@Localizer["Ele só preenche o formulário do checkout. Os pedidos já feitos guardam o próprio endereço e não mudam."]</p>
-            <form asp-action="RemoveSavedAddress" method="post" class="flex flex-wrap gap-2">
-                <a asp-action="Address" class="btn btn-secondary btn-sm">@Localizer["Alterar endereço"]</a>
-                <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Remover endereço salvo"]</button>
-            </form>
-        }
-        else
-        {
-            <p class="text-sm text-muted">@Localizer["Nenhum endereço salvo. Você pode cadastrar um agora ou marcar a caixa no checkout ao finalizar uma compra."]</p>
-            <a asp-action="Address" class="btn btn-secondary btn-sm">@Localizer["Cadastrar endereço"]</a>
-        }
-    </section>
+    <div class="flex flex-col gap-6" data-account-column="left">
+        <section class="card" aria-labelledby="address-title">
+            <h2 id="address-title" class="mt-0">@Localizer["Endereço salvo"]</h2>
+            @if (ViewData["SavedAddress"] is KeycapStore.Domain.Orders.ShippingAddress saved)
+            {
+                <p>
+                    @saved.RecipientName<br />
+                    @saved.Street, @saved.Number@(saved.Complement is null ? "" : $" - {saved.Complement}")<br />
+                    @saved.District, @saved.City - @saved.State<br />
+                    @Localizer["CEP {0}", saved.PostalCode.Insert(5, "-")]
+                </p>
+                <p class="text-sm text-muted">@Localizer["Ele só preenche o formulário do checkout. Os pedidos já feitos guardam o próprio endereço e não mudam."]</p>
+                <form asp-action="RemoveSavedAddress" method="post" class="flex flex-wrap gap-2">
+                    <a asp-action="Address" class="btn btn-secondary btn-sm">@Localizer["Alterar endereço"]</a>
+                    <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Remover endereço salvo"]</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-sm text-muted">@Localizer["Nenhum endereço salvo. Você pode cadastrar um agora ou marcar a caixa no checkout ao finalizar uma compra."]</p>
+                <a asp-action="Address" class="btn btn-secondary btn-sm">@Localizer["Cadastrar endereço"]</a>
+            }
+        </section>
 
-    <section class="card" aria-labelledby="security-title">
-        <h2 id="security-title" class="mt-0">@Localizer["Acesso e segurança"]</h2>
+        <section class="card" aria-labelledby="preferences-title">
+            <h2 id="preferences-title" class="mt-0">@Localizer["Preferências"]</h2>
+            <h3 class="text-base">@Localizer["Idioma"]</h3>
+            <div class="mb-6"><partial name="_LanguagePartial" /></div>
+            <h3 class="text-base">@Localizer["Tema"]</h3>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="@Localizer["Tema"]">
+                <button type="button" class="choice" data-theme-choice="system" aria-pressed="false">@Localizer["Automático"]</button>
+                <button type="button" class="choice" data-theme-choice="light" aria-pressed="false">@Localizer["Claro"]</button>
+                <button type="button" class="choice" data-theme-choice="dark" aria-pressed="false">@Localizer["Escuro"]</button>
+            </div>
+            <p class="mt-4 text-xs text-muted">@Localizer["O idioma e o tema ficam guardados neste navegador."]</p>
 
-        <h3 class="text-base">@Localizer["E-mail"]</h3>
-        <p class="text-sm break-words">@email</p>
-        @if (account.HasPassword && !account.IsAdmin)
-        {
-            <a asp-action="ChangeEmail" class="btn btn-secondary btn-sm mb-6" data-change-email-link>@Localizer["Trocar o e-mail"]</a>
-        }
-        else
-        {
-            <p class="mb-6 text-sm text-muted">@(account.IsAdmin ? Localizer["O e-mail de administrador não é trocado por aqui."] : Localizer["Contas que entram só pelo Google usam o e-mail do Google."])</p>
-        }
+            <h3 class="mt-6 text-base">@Localizer["E-mails de novidades"]</h3>
+            @if (newsletterOn)
+            {
+                <p class="text-sm" data-newsletter-on><span class="badge badge-success">@Localizer["Ligado"]</span> @Localizer["Você recebe um e-mail quando entra um kit novo ou abre uma pré-venda."]</p>
+                <form asp-action="Newsletter" method="post">
+                    <input type="hidden" name="receive" value="false" />
+                    <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Desligar as novidades"]</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-sm text-muted" data-newsletter-off>@Localizer["Receba um e-mail quando entrar um kit novo ou abrir uma pré-venda. Dá para desligar a qualquer momento."]</p>
+                <form asp-action="Newsletter" method="post">
+                    <input type="hidden" name="receive" value="true" />
+                    <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Ligar as novidades"]</button>
+                </form>
+            }
+        </section>
+    </div>
 
-        <h3 class="text-base">@Localizer["Senha"]</h3>
-        @if (account.HasPassword)
-        {
-            <p class="text-sm text-muted">@Localizer["Ao trocar a senha, as outras sessões abertas em outros aparelhos são encerradas."]</p>
-            <a asp-action="Password" class="btn btn-secondary btn-sm">@Localizer["Trocar a senha"]</a>
-        }
-        else
-        {
-            <p class="text-sm text-muted">@Localizer["Esta conta entra pelo Google e não tem senha para trocar."]</p>
-        }
+    <div class="flex flex-col gap-6" data-account-column="right">
+        <section class="card" aria-labelledby="security-title">
+            <h2 id="security-title" class="mt-0">@Localizer["Acesso e segurança"]</h2>
 
-        <h3 class="mt-6 text-base">@Localizer["Entrar com o Google"]</h3>
-        @if (account.IsAdmin)
-        {
-            <p class="mb-0 text-sm text-muted">@Localizer["Contas de administrador entram só com a senha."]</p>
-        }
-        else if (account.HasGoogle)
-        {
-            <p class="mb-0 text-sm"><span class="badge badge-success">@Localizer["Conectado"]</span> @Localizer["Sua conta está conectada ao Google."]</p>
-        }
-        else
-        {
-            <p class="text-sm text-muted">@Localizer["Conecte a sua conta Google para entrar sem digitar a senha. O e-mail do Google precisa ser o mesmo desta conta."]</p>
-            <form asp-action="LinkGoogle" method="post">
-                <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Conectar o Google"]</button>
-            </form>
-        }
-    </section>
+            <h3 class="text-base">@Localizer["E-mail"]</h3>
+            <p class="text-sm break-words">@email</p>
+            @if (account.HasPassword && !account.IsAdmin)
+            {
+                <a asp-action="ChangeEmail" class="btn btn-secondary btn-sm mb-6" data-change-email-link>@Localizer["Trocar o e-mail"]</a>
+            }
+            else
+            {
+                <p class="mb-6 text-sm text-muted">@(account.IsAdmin ? Localizer["O e-mail de administrador não é trocado por aqui."] : Localizer["Contas que entram só pelo Google usam o e-mail do Google."])</p>
+            }
 
-    <section class="card" aria-labelledby="preferences-title">
-        <h2 id="preferences-title" class="mt-0">@Localizer["Preferências"]</h2>
-        <h3 class="text-base">@Localizer["Idioma"]</h3>
-        <div class="mb-6"><partial name="_LanguagePartial" /></div>
-        <h3 class="text-base">@Localizer["Tema"]</h3>
-        <div class="flex flex-wrap gap-2" role="group" aria-label="@Localizer["Tema"]">
-            <button type="button" class="choice" data-theme-choice="system" aria-pressed="false">@Localizer["Automático"]</button>
-            <button type="button" class="choice" data-theme-choice="light" aria-pressed="false">@Localizer["Claro"]</button>
-            <button type="button" class="choice" data-theme-choice="dark" aria-pressed="false">@Localizer["Escuro"]</button>
-        </div>
-        <p class="mt-4 text-xs text-muted">@Localizer["O idioma e o tema ficam guardados neste navegador."]</p>
+            <h3 class="text-base">@Localizer["Senha"]</h3>
+            @if (account.HasPassword)
+            {
+                <p class="text-sm text-muted">@Localizer["Ao trocar a senha, as outras sessões abertas em outros aparelhos são encerradas."]</p>
+                <a asp-action="Password" class="btn btn-secondary btn-sm">@Localizer["Trocar a senha"]</a>
+            }
+            else
+            {
+                <p class="text-sm text-muted">@Localizer["Esta conta entra pelo Google e não tem senha para trocar."]</p>
+            }
 
-        <h3 class="mt-6 text-base">@Localizer["E-mails de novidades"]</h3>
-        @if (newsletterOn)
-        {
-            <p class="text-sm" data-newsletter-on><span class="badge badge-success">@Localizer["Ligado"]</span> @Localizer["Você recebe um e-mail quando entra um kit novo ou abre uma pré-venda."]</p>
-            <form asp-action="Newsletter" method="post">
-                <input type="hidden" name="receive" value="false" />
-                <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Desligar as novidades"]</button>
-            </form>
-        }
-        else
-        {
-            <p class="text-sm text-muted" data-newsletter-off>@Localizer["Receba um e-mail quando entrar um kit novo ou abrir uma pré-venda. Dá para desligar a qualquer momento."]</p>
-            <form asp-action="Newsletter" method="post">
-                <input type="hidden" name="receive" value="true" />
-                <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Ligar as novidades"]</button>
-            </form>
-        }
-    </section>
+            <h3 class="mt-6 text-base">@Localizer["Entrar com o Google"]</h3>
+            @if (account.IsAdmin)
+            {
+                <p class="mb-0 text-sm text-muted">@Localizer["Contas de administrador entram só com a senha."]</p>
+            }
+            else if (account.HasGoogle)
+            {
+                <p class="mb-0 text-sm"><span class="badge badge-success">@Localizer["Conectado"]</span> @Localizer["Sua conta está conectada ao Google."]</p>
+            }
+            else
+            {
+                <p class="text-sm text-muted">@Localizer["Conecte a sua conta Google para entrar sem digitar a senha. O e-mail do Google precisa ser o mesmo desta conta."]</p>
+                <form asp-action="LinkGoogle" method="post">
+                    <button type="submit" class="btn btn-secondary btn-sm">@Localizer["Conectar o Google"]</button>
+                </form>
+            }
+        </section>
 
-    <section class="card" aria-labelledby="data-title">
-        <h2 id="data-title" class="mt-0">@Localizer["Seus dados"]</h2>
-        <p class="text-sm text-muted">@Localizer["Baixe um arquivo com tudo o que a loja guarda sobre você: a conta, o endereço salvo e os pedidos, com itens, valores e endereços de entrega."]</p>
-        <a asp-action="Data" class="btn btn-secondary btn-sm" download>
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-            @Localizer["Baixar meus dados"]
-        </a>
-    </section>
+        <section class="card" aria-labelledby="data-title">
+            <h2 id="data-title" class="mt-0">@Localizer["Seus dados"]</h2>
+            <p class="text-sm text-muted">@Localizer["Baixe um arquivo com tudo o que a loja guarda sobre você: a conta, o endereço salvo e os pedidos, com itens, valores e endereços de entrega."]</p>
+            <a asp-action="Data" class="btn btn-secondary btn-sm" download>
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+                @Localizer["Baixar meus dados"]
+            </a>
+        </section>
+    </div>
 
     <section class="card card-danger lg:col-span-2" aria-labelledby="danger-title">
         <h2 id="danger-title" class="mt-0 text-danger">@Localizer["Zona de perigo"]</h2>

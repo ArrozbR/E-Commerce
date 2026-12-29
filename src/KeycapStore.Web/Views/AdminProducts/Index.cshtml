@@ -19,25 +19,25 @@
 <details class="card mb-8" data-new-product>
     <summary class="cursor-pointer font-display text-lg font-semibold">@Localizer["Novo produto"]</summary>
     <form asp-action="Create" method="post" class="mt-5 grid items-end gap-3 md:grid-cols-12">
-        <div class="md:col-span-4">
+        <div class="md:col-span-6">
             <label for="new-name" class="label">@Localizer["Nome"]</label>
             <input id="new-name" name="Name" class="input" maxlength="@Product.MaxNameLength" required />
         </div>
-        <div class="md:col-span-2">
+        <div class="md:col-span-3">
             <label for="new-price" class="label">@Localizer["Preço (R$)"]</label>
             <input id="new-price" name="Price" class="input" placeholder="@ProductFormViewModel.FormatPrice(199.90m)" inputmode="decimal" required />
         </div>
-        <div class="md:col-span-2">
+        <div class="md:col-span-3">
             <label for="new-stock" class="label">@Localizer["Estoque inicial"]</label>
             <input id="new-stock" name="Stock" type="number" min="0" max="@AdminLimits.MaxStockChange" value="0" class="input" required />
         </div>
-        <div class="md:col-span-2">
+        <div class="md:col-span-3">
             <label for="new-weight" class="label">@Localizer["Peso (kg)"]</label>
             <input id="new-weight" name="Weight" class="input" placeholder="@ProductFormViewModel.FormatWeight(0.8m)" inputmode="decimal" required />
         </div>
-        <div class="md:col-span-4">
-            <label class="label">@Localizer["Medidas da caixa (cm)"]</label>
-            <div class="flex gap-1">
+        <div class="md:col-span-9">
+            <span class="label">@Localizer["Medidas da caixa (cm)"]</span>
+            <div class="grid grid-cols-3 gap-2">
                 <input name="WidthCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Largura"]" aria-label="@Localizer["Largura"]" required />
                 <input name="HeightCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Altura"]" aria-label="@Localizer["Altura"]" required />
                 <input name="LengthCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Comprimento"]" aria-label="@Localizer["Comprimento"]" required />
@@ -49,15 +49,15 @@
                 <label for="new-preorder" class="check-label">@Localizer["Pré-venda (as vagas são o estoque inicial; nada disso muda depois)"]</label>
             </div>
         </div>
-        <div class="md:col-span-3">
+        <div class="md:col-span-4">
             <label for="new-preorder-ends" class="label">@Localizer["Fim da campanha"]</label>
             <input id="new-preorder-ends" name="PreOrderEndsAt" type="datetime-local" class="input" />
         </div>
-        <div class="md:col-span-3">
+        <div class="md:col-span-4">
             <label for="new-preorder-ships" class="label">@Localizer["Envio previsto"]</label>
             <input id="new-preorder-ships" name="PreOrderShipsOn" type="date" class="input" />
         </div>
-        <div class="md:col-span-3">
+        <div class="md:col-span-4">
             <label for="new-preorder-minimum" class="label">@Localizer["Mínimo para o lote sair"]</label>
             <input id="new-preorder-minimum" name="PreOrderMinimum" type="number" min="1" class="input" />
         </div>
