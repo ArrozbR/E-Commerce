@@ -54,6 +54,12 @@
   <data name="Fora de venda" xml:space="preserve">
     <value>Off sale</value>
   </data>
+  <data name="Fora de venda ({0})" xml:space="preserve">
+    <value>Off sale ({0})</value>
+  </data>
+  <data name="Kits tirados de venda e pré-vendas já fechadas." xml:space="preserve">
+    <value>Kits taken off sale and closed pre-orders.</value>
+  </data>
   <data name="Voltar à venda" xml:space="preserve">
     <value>Put back on sale</value>
   </data>

@@ -1,4 +1,5 @@
-﻿@using KeycapStore.Domain.Catalog
+﻿@using KeycapStore.Application.Catalog
+@using KeycapStore.Domain.Catalog
 @using KeycapStore.Web.Models
 @model AdminProductsPageViewModel
 @{
@@ -72,8 +73,11 @@
     </form>
 </details>
 
-<ul class="m-0 flex list-none flex-col gap-6 p-0">
-    @foreach (var product in Model.Products)
+@{
+    var onSale = Model.Products.Where(p => p.IsActive).ToList();
+    var offSale = Model.Products.Where(p => !p.IsActive).ToList();
+
+    async Task ProductCard(AdminProductView product)
     {
         var id = product.Id;
         var palette = product.Palette ?? KitPalette.Neutral;
@@ -229,4 +233,25 @@
             </div>
         </li>
     }
+}
+
+<ul class="m-0 flex list-none flex-col gap-6 p-0" data-on-sale-products>
+    @foreach (var product in onSale)
+    {
+        await ProductCard(product);
+    }
 </ul>
+
+@if (offSale.Count > 0)
+{
+    <details class="mt-10" data-off-sale-products>
+        <summary class="cursor-pointer font-display text-lg font-semibold">@Localizer["Fora de venda ({0})", offSale.Count]</summary>
+        <p class="mb-0 mt-2 text-sm text-muted">@Localizer["Kits tirados de venda e pré-vendas já fechadas."]</p>
+        <ul class="m-0 mt-6 flex list-none flex-col gap-6 p-0">
+            @foreach (var product in offSale)
+            {
+                await ProductCard(product);
+            }
+        </ul>
+    </details>
+}
