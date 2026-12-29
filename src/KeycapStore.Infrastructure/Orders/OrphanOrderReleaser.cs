@@ -35,7 +35,7 @@ internal sealed class OrphanOrderReleaser(AppDbContext db, TimeProvider clock, I
                 }
 
                 order.MarkFailed();
-                await db.ReleaseStockAsync(order, cancellationToken);
+                await db.ReleaseStockAsync(order, clock.GetUtcNow(), cancellationToken);
 
                 await db.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);

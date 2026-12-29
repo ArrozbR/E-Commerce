@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KeycapStore.Infrastructure.Orders;
 
-internal sealed class CancellationService(AppDbContext db, IPaymentGateway payments, IPaymentReconciler reconciler) : ICancellationService
+internal sealed class CancellationService(AppDbContext db, TimeProvider clock, IPaymentGateway payments, IPaymentReconciler reconciler) : ICancellationService
 {
     public async Task<CancelPaymentResult> CancelPaymentAsync(Guid orderId, string customerId, CancellationToken cancellationToken = default)
     {
@@ -45,7 +45,7 @@ internal sealed class CancellationService(AppDbContext db, IPaymentGateway payme
             ?? throw new OrderNotFoundException(orderId);
 
         order.Cancel();
-        await db.ReleaseStockAsync(order, cancellationToken);
+        await db.ReleaseStockAsync(order, clock.GetUtcNow(), cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

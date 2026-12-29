@@ -1,4 +1,5 @@
 ﻿using KeycapStore.Application.Carts;
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Orders;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
@@ -77,6 +78,8 @@ public class StartPaymentTests(PostgresFixture postgres) : IClassFixture<Postgre
         Assert.Equal(OrderStatus.Failed, order.Status);
         Assert.Null(order.StripeSessionId);
         Assert.Equal(5, await db.Products.Where(p => p.Id == productId).Select(p => p.Stock).SingleAsync());
+        Assert.Equal([(StockMovementReason.Reserved, -2), (StockMovementReason.Failed, 2)], await StockLedger.MovementsAsync(factory, productId));
+        await StockLedger.AssertBalancedAsync(factory, productId, stockBeforeTheStatement: 5);
     }
 
     [Fact]

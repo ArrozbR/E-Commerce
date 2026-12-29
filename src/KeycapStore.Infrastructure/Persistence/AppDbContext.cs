@@ -29,6 +29,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<StockAlert> StockAlerts => Set<StockAlert>();
 
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+
     public DbSet<NewsletterSubscription> NewsletterSubscriptions => Set<NewsletterSubscription>();
 
     public DbSet<ProductAnnouncement> ProductAnnouncements => Set<ProductAnnouncement>();

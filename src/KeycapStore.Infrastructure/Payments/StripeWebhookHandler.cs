@@ -93,7 +93,7 @@ internal sealed class StripeWebhookHandler(
         }
 
         order.MarkFailed();
-        await db.ReleaseStockAsync(order, cancellationToken);
+        await db.ReleaseStockAsync(order, clock.GetUtcNow(), cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Evento {EventId}: pagamento do pedido {OrderId} falhou e o estoque foi devolvido", eventId, order.Id);

@@ -1,5 +1,6 @@
 using System.Net;
 
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Identity;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
@@ -87,6 +88,8 @@ public class AdminReturnTests(PostgresFixture postgres) : IClassFixture<Postgres
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal((OrderStatus.Returned, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Returned, 2)], await StockLedger.MovementsAsync(factory, productId));
+        await StockLedger.AssertBalancedAsync(factory, productId, stockBeforeTheStatement: 3);
     }
 
     [Fact]
@@ -99,6 +102,7 @@ public class AdminReturnTests(PostgresFixture postgres) : IClassFixture<Postgres
         await ConfirmReturnAsync(admin, orderId, restock: false);
 
         Assert.Equal((OrderStatus.Returned, 3), await StateAsync(factory, orderId, productId));
+        Assert.Empty(await StockLedger.MovementsAsync(factory, productId));
     }
 
     [Fact]

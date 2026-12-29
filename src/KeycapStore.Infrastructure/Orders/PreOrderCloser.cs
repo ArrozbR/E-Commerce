@@ -75,7 +75,7 @@ internal sealed class PreOrderCloser(AppDbContext db, TimeProvider clock, ILogge
             foreach (var order in paidOrders)
             {
                 order.Cancel();
-                await db.ReleaseStockAsync(order, cancellationToken);
+                await db.ReleaseStockAsync(order, clock.GetUtcNow(), cancellationToken);
             }
         }
 

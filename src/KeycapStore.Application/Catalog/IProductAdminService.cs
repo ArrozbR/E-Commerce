@@ -23,6 +23,8 @@ public interface IProductAdminService
 
     Task<StockAdjustmentResult> AdjustStockAsync(Guid productId, int delta, CancellationToken cancellationToken = default);
 
+    Task<StockStatement> GetStockStatementAsync(Guid productId, CancellationToken cancellationToken = default);
+
     Task ActivateAsync(Guid productId, CancellationToken cancellationToken = default);
 
     Task DeactivateAsync(Guid productId, CancellationToken cancellationToken = default);

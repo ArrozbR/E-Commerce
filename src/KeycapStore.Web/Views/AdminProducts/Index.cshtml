@@ -103,6 +103,7 @@
                 <div class="text-right">
                     <div class="font-display text-3xl font-semibold leading-none" data-stock="@id">@product.Stock</div>
                     <div class="mt-1 text-sm text-muted">@(product.PreOrder is null ? Localizer["em estoque"] : Localizer["vagas"])</div>
+                    <a asp-action="Stock" asp-route-id="@id" class="mt-2 inline-block text-sm font-medium" data-stock-statement-link>@Localizer["Ver extrato"] &rarr;</a>
                 </div>
             </div>
 

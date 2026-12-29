@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Identity;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Infrastructure.Identity;
@@ -330,5 +331,56 @@ public class AdminProductsPageTests(PostgresFixture postgres) : IClassFixture<Po
             row %= 12;
         }
         Assert.Equal(0, row);
+    }
+
+    [Fact]
+    public async Task Stock_ShowsEveryMovement_AndThatTheStatementMatchesTheStock()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, "admin-extrato@example.com");
+        Guid productId;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            productId = await scope.ServiceProvider.GetRequiredService<IProductAdminService>()
+                .CreateAsync("Kit Extrato Completo", 100m, 4, TestPackage.Standard);
+        }
+        await PostAsync(admin, $"/admin/products/{productId}/adjust-stock", new() { ["delta"] = "3" });
+
+        var index = await PageAsync(admin, "/admin/products");
+        var html = await PageAsync(admin, $"/admin/products/{productId}/stock");
+
+        Assert.Contains($"href=\"/admin/products/{productId}/stock\"", index);
+        Assert.Contains("Kit Extrato Completo", html);
+        Assert.Contains("data-stock-balance=\"ok\"", html);
+        Assert.Contains("Confere", html);
+        Assert.Contains("data-movement=\"Created\" data-quantity=\"4\"", html);
+        Assert.Contains("data-movement=\"Adjusted\" data-quantity=\"3\"", html);
+        Assert.True(html.IndexOf("data-movement=\"Adjusted\"", StringComparison.Ordinal) < html.IndexOf("data-movement=\"Created\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Stock_OfAKitChangedWithoutAMovement_SaysItDoesNotMatch()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, "admin-extrato-errado@example.com");
+        var productId = await SaveProductAsync(factory, "Kit Sem Extrato", stock: 6);
+
+        var html = await PageAsync(admin, $"/admin/products/{productId}/stock");
+
+        Assert.Contains("data-stock-balance=\"mismatch\"", html);
+        Assert.Contains("Não confere", html);
+        Assert.Contains("Nenhum movimento ainda.", html);
+    }
+
+    [Fact]
+    public async Task Stock_ForACustomer_IsForbidden_AndForAnUnknownKit_IsNotFound()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, "admin-extrato-404@example.com");
+        var customer = await PageClient.LoggedInAsync(factory, "cliente-extrato@example.com");
+        var productId = await SaveProductAsync(factory, "Kit Extrato Fechado", stock: 1);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await customer.GetAsync($"/admin/products/{productId}/stock")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/admin/products/{Guid.NewGuid()}/stock")).StatusCode);
     }
 }

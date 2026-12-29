@@ -2,6 +2,7 @@
 using System.Text;
 
 using KeycapStore.Application.Carts;
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Orders;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
@@ -95,6 +96,8 @@ public class StripeWebhookAsyncPaymentTests(PostgresFixture postgres) : IClassFi
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal((OrderStatus.Failed, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Reserved, -2), (StockMovementReason.Failed, 2)], await StockLedger.MovementsAsync(factory, productId));
+        await StockLedger.AssertBalancedAsync(factory, productId, stockBeforeTheStatement: 5);
     }
 
     [Fact]
@@ -107,6 +110,7 @@ public class StripeWebhookAsyncPaymentTests(PostgresFixture postgres) : IClassFi
             .Select(i => SendAsync(factory, StripeWebhookSigner.AsyncPayment($"evt_pix_failed_{i}", Failed, orderId, OrderTotalInCents, "unpaid"))));
 
         Assert.Equal((OrderStatus.Failed, 5), await StateAsync(factory, orderId, productId));
+        Assert.Equal([(StockMovementReason.Reserved, -2), (StockMovementReason.Failed, 2)], await StockLedger.MovementsAsync(factory, productId));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Orders;
 using KeycapStore.Application.Payments;
 using KeycapStore.Domain.Catalog;
@@ -78,6 +79,8 @@ public class PreOrderCloserTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal(OrderStatus.Cancelled, await StatusAsync(factory, first));
         Assert.Equal(OrderStatus.Cancelled, await StatusAsync(factory, second));
         Assert.Equal(OrderStatus.Expired, await StatusAsync(factory, expired));
+        Assert.Equal([(StockMovementReason.Cancelled, 2), (StockMovementReason.Cancelled, 3)], await StockLedger.MovementsAsync(factory, preOrder));
+        await StockLedger.AssertBalancedAsync(factory, preOrder, stockBeforeTheStatement: 45);
     }
 
     [Fact]

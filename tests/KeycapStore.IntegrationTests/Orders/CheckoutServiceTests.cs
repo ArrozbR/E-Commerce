@@ -1,4 +1,5 @@
 ﻿using KeycapStore.Application.Carts;
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Orders;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
@@ -77,6 +78,10 @@ public class CheckoutServiceTests(PostgresFixture postgres) : IClassFixture<Post
         Assert.Equal(2, Assert.Single(order.Items).Quantity);
         Assert.Equal(215.00m, order.Total);
         Assert.False(await db.Carts.AnyAsync(c => c.CustomerId == "customer-success"));
+
+        Assert.Equal([(StockMovementReason.Reserved, -2)], await StockLedger.MovementsAsync(factory, kit));
+        Assert.Equal(result.OrderId, Assert.Single(await StockLedger.OrdersOfAsync(factory, kit, StockMovementReason.Reserved)));
+        await StockLedger.AssertBalancedAsync(factory, kit, stockBeforeTheStatement: 5);
     }
 
     [Fact]
@@ -105,6 +110,8 @@ public class CheckoutServiceTests(PostgresFixture postgres) : IClassFixture<Post
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.False(await db.Orders.AnyAsync(o => o.CustomerId == "customer-rollback"));
         Assert.Equal(2, (await db.Carts.SingleAsync(c => c.CustomerId == "customer-rollback")).Items.Count);
+        Assert.Empty(await StockLedger.MovementsAsync(factory, available));
+        Assert.Empty(await StockLedger.MovementsAsync(factory, scarce));
     }
 
     [Fact]

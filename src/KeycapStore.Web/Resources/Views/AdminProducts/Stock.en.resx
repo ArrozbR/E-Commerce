@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Extrato do estoque" xml:space="preserve">
+    <value>Stock statement</value>
+  </data>
+  <data name="Produtos" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Conferência" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="Estoque atual" xml:space="preserve">
+    <value>Current stock</value>
+  </data>
+  <data name="Soma dos movimentos" xml:space="preserve">
+    <value>Sum of movements</value>
+  </data>
+  <data name="Resultado" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Confere" xml:space="preserve">
+    <value>Matches</value>
+  </data>
+  <data name="Não confere" xml:space="preserve">
+    <value>Does not match</value>
+  </data>
+  <data name="O estoque de um kit é sempre a soma dos movimentos dele. Se não conferir, algum caminho mudou o estoque sem anotar." xml:space="preserve">
+    <value>A kit's stock is always the sum of its movements. If it does not match, something changed the stock without recording it.</value>
+  </data>
+  <data name="Movimentos" xml:space="preserve">
+    <value>Movements</value>
+  </data>
+  <data name="Nenhum movimento ainda." xml:space="preserve">
+    <value>No movements yet.</value>
+  </data>
+  <data name="Mostrando os {0} movimentos mais recentes de {1}." xml:space="preserve">
+    <value>Showing the {0} most recent of {1} movements.</value>
+  </data>
+  <data name="Data" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Movimento" xml:space="preserve">
+    <value>Movement</value>
+  </data>
+  <data name="Quantidade" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Saldo de abertura do extrato" xml:space="preserve">
+    <value>Opening balance of the statement</value>
+  </data>
+  <data name="Kit criado" xml:space="preserve">
+    <value>Kit created</value>
+  </data>
+  <data name="Reserva do pedido {0}" xml:space="preserve">
+    <value>Reserved by order {0}</value>
+  </data>
+  <data name="Pedido {0} expirou" xml:space="preserve">
+    <value>Order {0} expired</value>
+  </data>
+  <data name="Pagamento do pedido {0} não concluído" xml:space="preserve">
+    <value>Payment of order {0} not completed</value>
+  </data>
+  <data name="Pedido {0} cancelado" xml:space="preserve">
+    <value>Order {0} cancelled</value>
+  </data>
+  <data name="Devolução do pedido {0}" xml:space="preserve">
+    <value>Return of order {0}</value>
+  </data>
+  <data name="Nova reserva do pedido {0} (pagamento atrasado)" xml:space="preserve">
+    <value>Reserved again by order {0} (late payment)</value>
+  </data>
+  <data name="Ajuste do admin" xml:space="preserve">
+    <value>Admin adjustment</value>
+  </data>
+</root>

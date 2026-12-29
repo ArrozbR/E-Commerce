@@ -58,7 +58,7 @@ internal sealed class ShippingService(AppDbContext db, TimeProvider clock) : ISh
 
         if (restock)
         {
-            await db.ReleaseStockAsync(order, cancellationToken);
+            await db.ReleaseStockAsync(order, clock.GetUtcNow(), cancellationToken);
         }
 
         await db.SaveChangesAsync(cancellationToken);

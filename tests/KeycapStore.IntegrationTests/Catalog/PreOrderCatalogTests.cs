@@ -138,6 +138,7 @@ public class PreOrderCatalogTests(PostgresFixture postgres) : IClassFixture<Post
         Assert.NotNull(product?.PreOrder);
         Assert.Equal(50, product.Stock);
         Assert.Equal(20, product.PreOrder.MinimumUnits);
+        Assert.Equal([(StockMovementReason.Created, 50)], await StockLedger.MovementsAsync(factory, product.Id));
         Assert.InRange((product.PreOrder.EndsAt - ends).Duration(), TimeSpan.Zero, TimeSpan.FromMinutes(1));
         Assert.Equal(TimeSpan.Zero, product.PreOrder.EndsAt.Offset);
     }

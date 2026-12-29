@@ -52,7 +52,7 @@ internal sealed class CheckoutSessionTransitions(AppDbContext db, TimeProvider c
         }
 
         order.Expire();
-        await db.ReleaseStockAsync(order, cancellationToken);
+        await db.ReleaseStockAsync(order, clock.GetUtcNow(), cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("{Origin}: pedido {OrderId} expirado e estoque devolvido", origin, order.Id);

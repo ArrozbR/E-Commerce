@@ -2,6 +2,7 @@
 using System.Text;
 
 using KeycapStore.Application.Carts;
+using KeycapStore.Application.Catalog;
 using KeycapStore.Application.Orders;
 using KeycapStore.Domain.Catalog;
 using KeycapStore.Domain.Orders;
@@ -90,6 +91,10 @@ public class StripeWebhookLatePaymentTests(PostgresFixture postgres) : IClassFix
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(OrderStatus.Paid, (await OrderAsync(factory, orderId)).Status);
         Assert.Equal(3, await StockAsync(factory, productIds[0]));
+        Assert.Equal(
+            [(StockMovementReason.Reserved, -2), (StockMovementReason.Expired, 2), (StockMovementReason.LateReservation, -2)],
+            await StockLedger.MovementsAsync(factory, productIds[0]));
+        await StockLedger.AssertBalancedAsync(factory, productIds[0], stockBeforeTheStatement: 5);
     }
 
     [Fact]
@@ -124,6 +129,8 @@ public class StripeWebhookLatePaymentTests(PostgresFixture postgres) : IClassFix
         Assert.Equal(OrderStatus.PaidOutOfStock, (await OrderAsync(factory, orderId)).Status);
         Assert.Equal(5, await StockAsync(factory, available));
         Assert.Equal(0, await StockAsync(factory, missing));
+        Assert.Equal([(StockMovementReason.Reserved, -2), (StockMovementReason.Expired, 2)], await StockLedger.MovementsAsync(factory, available));
+        await StockLedger.AssertBalancedAsync(factory, available, stockBeforeTheStatement: 5);
     }
 
     [Fact]
