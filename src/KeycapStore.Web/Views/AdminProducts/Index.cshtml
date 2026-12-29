@@ -1,11 +1,16 @@
 ﻿@using KeycapStore.Domain.Catalog
 @using KeycapStore.Web.Models
-@model IReadOnlyList<KeycapStore.Application.Catalog.AdminProductView>
+@model AdminProductsPageViewModel
 @{
     ViewData["Title"] = Localizer["Produtos"].Value;
 }
 
 <h1>@Localizer["Produtos"]</h1>
+
+<p class="mb-6 text-muted" data-next-restock>
+    <strong class="text-fg">@Localizer["Próxima reposição automática: {0}", Display.DateAndTime(Model.NextRestockAt)]</strong><br />
+    @Localizer["Kits à venda com nível de reposição são completados até o nível, segunda-feira sim, segunda-feira não, às 9h."]
+</p>
 
 @if (TempData["Message"] is string message)
 {
@@ -68,7 +73,7 @@
 </details>
 
 <ul class="m-0 flex list-none flex-col gap-6 p-0">
-    @foreach (var product in Model)
+    @foreach (var product in Model.Products)
     {
         var id = product.Id;
         var palette = product.Palette ?? KitPalette.Neutral;
@@ -160,6 +165,22 @@
                             <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Ajustar"]</button>
                         </div>
                     </form>
+
+                    @if (product.PreOrder is null)
+                    {
+                        <form asp-action="RestockLevel" asp-route-id="@id" method="post" class="border-t border-line pt-5" data-restock-form="@id">
+                            <label for="restock-@id" class="label">@Localizer["Nível de reposição"]</label>
+                            <div class="flex gap-2">
+                                <input id="restock-@id" name="level" type="number" min="1" max="@Product.MaxRestockLevel" value="@product.RestockLevel" placeholder="@Localizer["Sem reposição"]" class="input input-sm min-w-0 flex-1" />
+                                <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Salvar nível"]</button>
+                            </div>
+                            <p class="mb-0 mt-2 text-sm text-muted">@Localizer["Vazio: sem reposição (edição limitada)."]</p>
+                            @if (product.LastRestock is { } last)
+                            {
+                                <p class="mb-0 mt-1 text-sm text-muted" data-last-restock="@id">@Localizer["Última reposição: +{0} em {1}", last.Quantity, Display.DateAndTime(last.At)]</p>
+                            }
+                        </form>
+                    }
 
                     @if (product.PreOrder is { } campaign)
                     {

@@ -141,4 +141,25 @@
   <data name="Ver extrato" xml:space="preserve">
     <value>View statement</value>
   </data>
+  <data name="Próxima reposição automática: {0}" xml:space="preserve">
+    <value>Next automatic restock: {0}</value>
+  </data>
+  <data name="Kits à venda com nível de reposição são completados até o nível, segunda-feira sim, segunda-feira não, às 9h." xml:space="preserve">
+    <value>Kits on sale with a restock level are filled up to that level every other Monday at 9 a.m. (Brasília).</value>
+  </data>
+  <data name="Nível de reposição" xml:space="preserve">
+    <value>Restock level</value>
+  </data>
+  <data name="Sem reposição" xml:space="preserve">
+    <value>No restock</value>
+  </data>
+  <data name="Salvar nível" xml:space="preserve">
+    <value>Save level</value>
+  </data>
+  <data name="Vazio: sem reposição (edição limitada)." xml:space="preserve">
+    <value>Empty: no restock (limited edition).</value>
+  </data>
+  <data name="Última reposição: +{0} em {1}" xml:space="preserve">
+    <value>Last restock: +{0} on {1}</value>
+  </data>
 </root>

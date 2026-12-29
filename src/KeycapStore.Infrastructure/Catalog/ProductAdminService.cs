@@ -15,7 +15,19 @@ internal sealed class ProductAdminService(AppDbContext db, TimeProvider clock) :
             .OrderBy(p => p.Name)
             .ToListAsync(cancellationToken);
 
-        return [.. products.Select(p => new AdminProductView(p.Id, p.Name, p.Price, p.Stock, p.IsActive, p.WeightKg, p.WidthCm, p.HeightCm, p.LengthCm, p.PreOrder, p.PreOrderOutcome, p.Palette, p.KitKind))];
+        var restocks = await db.StockMovements
+            .AsNoTracking()
+            .Where(m => m.Reason == StockMovementReason.Restocked
+                && !db.StockMovements.Any(later => later.ProductId == m.ProductId
+                    && later.Reason == StockMovementReason.Restocked
+                    && later.OccurredAt > m.OccurredAt))
+            .Select(m => new { m.ProductId, m.OccurredAt, m.Quantity })
+            .ToListAsync(cancellationToken);
+        var lastRestock = restocks
+            .GroupBy(r => r.ProductId)
+            .ToDictionary(g => g.Key, g => new LastRestock(g.First().OccurredAt, g.First().Quantity));
+
+        return [.. products.Select(p => new AdminProductView(p.Id, p.Name, p.Price, p.Stock, p.IsActive, p.WeightKg, p.WidthCm, p.HeightCm, p.LengthCm, p.PreOrder, p.PreOrderOutcome, p.Palette, p.KitKind, p.RestockLevel, lastRestock.GetValueOrDefault(p.Id)))];
     }
 
     public async Task<Guid> CreateAsync(string name, decimal price, int stock, ProductPackage package, CancellationToken cancellationToken = default)
@@ -75,6 +87,9 @@ internal sealed class ProductAdminService(AppDbContext db, TimeProvider clock) :
                 product.ChangeKitKind(newKind);
             }
         }, cancellationToken);
+
+    public Task ChangeRestockLevelAsync(Guid productId, int? level, CancellationToken cancellationToken = default) =>
+        ApplyAsync(productId, product => product.ChangeRestockLevel(level), cancellationToken);
 
     public Task ActivateAsync(Guid productId, CancellationToken cancellationToken = default) =>
         ApplyAsync(productId, product => product.Activate(), cancellationToken);

@@ -84,4 +84,7 @@
   <data name="Ajuste do admin" xml:space="preserve">
     <value>Admin adjustment</value>
   </data>
+  <data name="Reposição automática" xml:space="preserve">
+    <value>Automatic restock</value>
+  </data>
 </root>

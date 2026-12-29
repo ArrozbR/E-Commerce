@@ -100,6 +100,9 @@ namespace KeycapStore.Infrastructure.Persistence.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
+                    b.Property<int?>("RestockLevel")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Stock")
                         .HasColumnType("integer");
 
@@ -291,6 +294,19 @@ namespace KeycapStore.Infrastructure.Persistence.Migrations
                     b.HasKey("CustomerId");
 
                     b.ToTable("saved_addresses", (string)null);
+                });
+
+            modelBuilder.Entity("KeycapStore.Infrastructure.Catalog.RestockCycle", b =>
+                {
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("RanAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Number");
+
+                    b.ToTable("restock_cycles", (string)null);
                 });
 
             modelBuilder.Entity("KeycapStore.Infrastructure.Catalog.StockAlert", b =>

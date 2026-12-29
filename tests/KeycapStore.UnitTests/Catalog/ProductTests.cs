@@ -354,6 +354,60 @@ public class ProductTests
     }
 
     [Fact]
+    public void Constructor_StartsWithoutRestock()
+    {
+        var product = new Product("Kit", 100m, 5, TestPackage.Standard);
+
+        Assert.Null(product.RestockLevel);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(20)]
+    [InlineData(Product.MaxRestockLevel)]
+    public void ChangeRestockLevel_WithAValidLevel_KeepsIt(int level)
+    {
+        var product = new Product("Kit", 100m, 5, TestPackage.Standard);
+
+        product.ChangeRestockLevel(level);
+
+        Assert.Equal(level, product.RestockLevel);
+    }
+
+    [Fact]
+    public void ChangeRestockLevel_Empty_TurnsTheRestockOff()
+    {
+        var product = new Product("Kit", 100m, 5, TestPackage.Standard);
+        product.ChangeRestockLevel(20);
+
+        product.ChangeRestockLevel(null);
+
+        Assert.Null(product.RestockLevel);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(Product.MaxRestockLevel + 1)]
+    public void ChangeRestockLevel_OutOfRange_ThrowsAndKeepsTheLevel(int level)
+    {
+        var product = new Product("Kit", 100m, 5, TestPackage.Standard);
+        product.ChangeRestockLevel(20);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.ChangeRestockLevel(level));
+        Assert.Equal(20, product.RestockLevel);
+    }
+
+    [Fact]
+    public void ChangeRestockLevel_OnAPreOrder_Throws()
+    {
+        var product = Product.ForPreOrder("Kit", 100m, 50, TestPackage.Standard, Campaign(), Now);
+
+        Assert.Throws<InvalidOperationException>(() => product.ChangeRestockLevel(20));
+        Assert.Null(product.RestockLevel);
+    }
+
+    [Fact]
     public void Activate_OpenPreOrderTakenOffSale_GoesBackOnSale()
     {
         var product = Product.ForPreOrder("Kit", 100m, 50, TestPackage.Standard, Campaign(), Now);

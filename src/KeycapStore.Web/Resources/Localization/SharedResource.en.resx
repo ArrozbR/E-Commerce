@@ -459,4 +459,16 @@
   <data name="Este pedido já foi pago, então o pagamento não pode ser cancelado. Se quiser, cancele o pedido." xml:space="preserve">
     <value>This order has already been paid, so the payment cannot be cancelled. If you want, cancel the order.</value>
   </data>
+  <data name="Nível inválido: use um número de 1 a {0}, ou deixe vazio para não repor." xml:space="preserve">
+    <value>Invalid level: use a number from 1 to {0}, or leave it empty for no restock.</value>
+  </data>
+  <data name="Pré-venda não tem reposição automática." xml:space="preserve">
+    <value>Pre-orders have no automatic restock.</value>
+  </data>
+  <data name="Nível de reposição salvo: {0}." xml:space="preserve">
+    <value>Restock level saved: {0}.</value>
+  </data>
+  <data name="Reposição desligada para este kit." xml:space="preserve">
+    <value>Restock turned off for this kit.</value>
+  </data>
 </root>

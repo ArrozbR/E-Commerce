@@ -11,6 +11,7 @@ public enum StockMovementReason
     Returned,
     LateReservation,
     Adjusted,
+    Restocked,
 }
 
 public sealed record StockMovementView(DateTimeOffset OccurredAt, int Quantity, StockMovementReason Reason, Guid? OrderId);
