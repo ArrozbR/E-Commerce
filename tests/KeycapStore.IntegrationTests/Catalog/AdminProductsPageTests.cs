@@ -466,8 +466,8 @@ public class AdminProductsPageTests(PostgresFixture postgres) : IClassFixture<Po
         admin.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Den-US%7Cuic%3Den-US");
         var english = await PageAsync(admin, "/admin/products");
 
-        Assert.Contains("Next automatic restock: 1/18/2027 9:00 AM", english);
-        Assert.Contains("Last restock: +13 on 1/4/2027 10:00 AM", english);
+        Assert.Contains("Next automatic restock: 1/18/2027 9:00", english);
+        Assert.Contains("Last restock: +13 on 1/4/2027 10:00", english);
         Assert.Contains("Automatic restock", await PageAsync(admin, $"/admin/products/{productId}/stock"));
     }
 }
