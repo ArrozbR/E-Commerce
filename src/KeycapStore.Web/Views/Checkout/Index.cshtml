@@ -1,7 +1,9 @@
-﻿@model CheckoutViewModel
+﻿@using KeycapStore.Domain.Orders
+@model CheckoutViewModel
 @{
     ViewData["Title"] = Localizer["Endereço de entrega"].Value;
     var cart = Model.Cart;
+    var itemsToPay = cart.Total - Model.Discount;
     var selected = Model.ShippingOptions.FirstOrDefault(o => o.ServiceId == Model.ShippingServiceId);
 }
 
@@ -28,6 +30,16 @@
                 <label asp-for="SaveAddress" class="check-label"></label>
             </div>
 
+            <div class="mb-4 max-w-xs" data-coupon-field>
+                <label asp-for="CouponCode" class="label"></label>
+                <input asp-for="CouponCode" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="@Coupon.MaxCodeLength" />
+                <span asp-validation-for="CouponCode" class="text-danger"></span>
+                @if (Model.AppliedCoupon is { } applied)
+                {
+                    <p class="mb-0 mt-1 text-sm text-success" data-coupon-applied>@Localizer["Cupom aplicado: {0}% de desconto nos itens.", applied.PercentOff]</p>
+                }
+            </div>
+
             <button type="submit" formaction="@Url.Action("Shipping", "Checkout")" class="btn @(Model.ShippingOptions.Count == 0 ? "btn-primary" : "btn-secondary")">@Localizer["Ver opções de frete"]</button>
         </section>
 
@@ -41,7 +53,7 @@
                     @foreach (var option in Model.ShippingOptions)
                     {
                         <div class="relative">
-                            <input class="option-input" type="radio" name="ShippingServiceId" id="shipping-@option.ServiceId" value="@option.ServiceId" checked="@(Model.ShippingServiceId == option.ServiceId)" required data-val="true" data-val-required="@SharedLocalizer["Escolha uma opção de frete."]" data-shipping="@Display.Price(option.Price)" data-total="@Display.Price(cart.Total + option.Price)" />
+                            <input class="option-input" type="radio" name="ShippingServiceId" id="shipping-@option.ServiceId" value="@option.ServiceId" checked="@(Model.ShippingServiceId == option.ServiceId)" required data-val="true" data-val-required="@SharedLocalizer["Escolha uma opção de frete."]" data-shipping="@Display.Price(option.Price)" data-total="@Display.Price(itemsToPay + option.Price)" />
                             <label class="option-card" for="shipping-@option.ServiceId">
                                 <span class="option-radio" aria-hidden="true"></span>
                                 <span class="flex grow flex-col">
@@ -78,6 +90,13 @@
                 <dt>@Localizer["Itens"] (@cart.Units)</dt>
                 <dd>@Display.Price(cart.Total)</dd>
             </div>
+            @if (Model.AppliedCoupon is { } coupon)
+            {
+                <div data-summary-discount>
+                    <dt>@Localizer["Cupom {0}", coupon.Code]</dt>
+                    <dd>−@Display.Price(Model.Discount)</dd>
+                </div>
+            }
             <div>
                 <dt>@Localizer["Frete"]</dt>
                 <dd data-summary-shipping class="@(selected is null ? "text-muted" : "")">@(selected is null ? Localizer["escolha uma opção"].Value : Display.Price(selected.Price))</dd>
@@ -85,7 +104,7 @@
         </dl>
         <div class="summary-total">
             <span>@Localizer["Total"]</span>
-            <span data-summary-total>@Display.Price(cart.Total + (selected?.Price ?? 0))</span>
+            <span data-summary-total>@Display.Price(itemsToPay + (selected?.Price ?? 0))</span>
         </div>
     </aside>
 </div>

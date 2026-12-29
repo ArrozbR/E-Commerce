@@ -18,7 +18,7 @@ public static class StripeCheckoutSessionFactory
         var english = order.Language == EnglishLanguage;
 
         var lineItems = order.Items
-            .Select(i => LineItem(i.ProductName, i.UnitPrice, i.Quantity))
+            .Select(i => LineItem(i.ProductName, i.UnitPriceToPay, i.Quantity))
             .ToList();
 
         if (order.ShippingFee > 0)

@@ -147,4 +147,7 @@
   <data name="A loja recebeu o produto de volta. Pedido encerrado." xml:space="preserve">
     <value>The store received the product back. Order closed.</value>
   </data>
+  <data name="Cupom {0}" xml:space="preserve">
+    <value>Coupon {0}</value>
+  </data>
 </root>

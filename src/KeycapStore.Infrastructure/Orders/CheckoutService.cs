@@ -53,6 +53,7 @@ internal sealed class CheckoutService(
         ShippingAddress shippingAddress,
         int shippingServiceId,
         string language = Order.DefaultLanguage,
+        string? couponCode = null,
         CancellationToken cancellationToken = default)
     {
         var shippingItems = await ShippingItemsAsync(customerId, cancellationToken);
@@ -64,6 +65,12 @@ internal sealed class CheckoutService(
         if (await HasOpenOrderAsync(customerId, cancellationToken))
         {
             return PlaceOrderResult.Fail(PlaceOrderFailure.OpenOrderExists);
+        }
+
+        var coupon = await CheckCouponAsync(customerId, couponCode, cancellationToken);
+        if (coupon.Failure is { } couponFailure)
+        {
+            return PlaceOrderResult.Fail(couponFailure);
         }
 
         var quote = await shippingQuotes.QuoteAsync(shippingAddress.PostalCode, shippingItems, cancellationToken);
@@ -129,7 +136,7 @@ internal sealed class CheckoutService(
         }
 
         var items = cart.Items.Select(i => new OrderItem(i.ProductId, products[i.ProductId].Name, products[i.ProductId].Price, i.Quantity));
-        var order = new Order(customerId, now, items, shippingAddress, shipping, language, preOrder?.ShipsAt);
+        var order = new Order(customerId, now, items, shippingAddress, shipping, language, preOrder?.ShipsAt, coupon.Coupon);
 
         db.Orders.Add(order);
         db.Carts.Remove(cart);
@@ -212,6 +219,24 @@ internal sealed class CheckoutService(
         }
 
         return new PaymentForm(order.Id, session.ClientSecret, stripe.Value.PublishableKey, order.Language);
+    }
+
+    public async Task<CouponCheck> CheckCouponAsync(string customerId, string? couponCode, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(couponCode))
+        {
+            return CouponCheck.None;
+        }
+
+        var coupon = Coupon.Find(couponCode);
+        if (coupon is null)
+        {
+            return CouponCheck.Refused(PlaceOrderFailure.CouponInvalid);
+        }
+
+        var alreadyBought = await db.Orders.AnyAsync(o => o.CustomerId == customerId && SalesStatuses.AllPaid.Contains(o.Status), cancellationToken);
+
+        return alreadyBought ? CouponCheck.Refused(PlaceOrderFailure.CouponFirstPurchaseOnly) : CouponCheck.Applied(coupon);
     }
 
     private Task<bool> HasOpenOrderAsync(string customerId, CancellationToken cancellationToken) =>

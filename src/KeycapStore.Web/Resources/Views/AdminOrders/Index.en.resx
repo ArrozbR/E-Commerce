@@ -78,4 +78,7 @@
   <data name="Próximo passo" xml:space="preserve">
     <value>Next step</value>
   </data>
+  <data name="Cupom {0}: −{1}" xml:space="preserve">
+    <value>Coupon {0}: −{1}</value>
+  </data>
 </root>

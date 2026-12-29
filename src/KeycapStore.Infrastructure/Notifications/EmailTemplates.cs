@@ -261,6 +261,11 @@ internal static class EmailTemplates
         var rows = order.Items
             .Select(i => new Row($"{i.Quantity} × {i.ProductName}", text.Price(i.LineTotal)))
             .ToList();
+        if (order.Discount > 0)
+        {
+            rows.Add(new Row($"{text.Pick("Cupom", "Coupon")} {order.CouponCode}", $"−{text.Price(order.Discount)}"));
+        }
+
         if (order.ShippingFee > 0)
         {
             var shipping = text.Pick("Frete", "Shipping");

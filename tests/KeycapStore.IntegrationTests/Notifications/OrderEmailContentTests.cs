@@ -47,6 +47,23 @@ public class OrderEmailContentTests(PostgresFixture postgres) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Paid_WithACoupon_ShowsTheDiscountLine_AndTheTotalCharged()
+    {
+        var sender = new FakeEmailSender();
+        await using var factory = await postgres.CreateMigratedFactoryAsync(sender);
+        var (customerId, address) = await CreateCustomerAsync(factory);
+        var orderId = await SaveOrderAsync(factory, customerId, order => order.ConfirmPayment("pi_test_content_coupon"), coupon: Coupon.FirstPurchase);
+
+        await QueueAsync(factory, EmailKind.OrderPaid, orderId);
+        await DispatchAsync(factory);
+
+        var message = Assert.Single(sender.Sent, m => m.To == address);
+        Assert.Contains("1 × Kit Aurora (base): R$ 349,90", Plain(message.TextBody));
+        Assert.Contains("Cupom PRIMEIRA10: −R$ 34,99", Plain(message.TextBody));
+        Assert.Contains("Total: R$ 329,91", Plain(message.TextBody));
+    }
+
+    [Fact]
     public async Task Paid_EnglishOrder_IsWrittenInEnglish_WithTheRealSymbol()
     {
         var sender = new FakeEmailSender();

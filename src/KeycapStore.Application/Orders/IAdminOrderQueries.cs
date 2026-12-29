@@ -13,7 +13,9 @@ public sealed record AdminOrderView(
     string? TrackingCode,
     string? ShippingService = null,
     DateTimeOffset? PreOrderShipsAt = null,
-    PreOrderOutcome? PreOrderOutcome = null)
+    PreOrderOutcome? PreOrderOutcome = null,
+    decimal Discount = 0m,
+    string? CouponCode = null)
 {
     public bool WaitsForTheBatch => PreOrderShipsAt is not null && PreOrderOutcome is not Domain.Catalog.PreOrderOutcome.Confirmed;
 }

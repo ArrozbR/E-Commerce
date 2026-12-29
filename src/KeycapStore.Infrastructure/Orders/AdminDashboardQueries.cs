@@ -25,7 +25,7 @@ internal sealed class AdminDashboardQueries(AppDbContext db) : IAdminDashboardQu
         var counted = SalesStatuses.For(view);
 
         var sales = await PaidOrdersIn(periodStart, tomorrowStart, SalesStatuses.AllPaid)
-            .Select(o => new SaleRow(o.Status, o.CreatedAt, o.Items.Sum(i => i.UnitPrice * i.Quantity) + o.ShippingFee))
+            .Select(o => new SaleRow(o.Status, o.CreatedAt, o.Items.Sum(i => (i.UnitPrice - i.UnitDiscount) * i.Quantity) + o.ShippingFee))
             .ToListAsync(cancellationToken);
 
         SalesSummary Summarize(IEnumerable<SaleRow> rows) => new(
@@ -69,7 +69,7 @@ internal sealed class AdminDashboardQueries(AppDbContext db) : IAdminDashboardQu
             {
                 ProductId = g.Key,
                 Units = g.Sum(i => i.Quantity),
-                Revenue = g.Sum(i => i.UnitPrice * i.Quantity),
+                Revenue = g.Sum(i => (i.UnitPrice - i.UnitDiscount) * i.Quantity),
                 SnapshotName = g.Max(i => i.ProductName)!,
             })
             .ToListAsync(cancellationToken);
@@ -107,7 +107,7 @@ internal sealed class AdminDashboardQueries(AppDbContext db) : IAdminDashboardQu
         await db.Orders.AsNoTracking()
             .Where(o => AttentionStatuses.Contains(o.Status))
             .OrderBy(o => o.CreatedAt)
-            .Select(o => new AttentionOrder(o.Id, o.Status, o.CreatedAt, o.Items.Sum(i => i.UnitPrice * i.Quantity) + o.ShippingFee))
+            .Select(o => new AttentionOrder(o.Id, o.Status, o.CreatedAt, o.Items.Sum(i => (i.UnitPrice - i.UnitDiscount) * i.Quantity) + o.ShippingFee))
             .ToListAsync(cancellationToken);
 
     private async Task<IReadOnlyList<LowStockProduct>> LowStockAsync(CancellationToken cancellationToken) =>

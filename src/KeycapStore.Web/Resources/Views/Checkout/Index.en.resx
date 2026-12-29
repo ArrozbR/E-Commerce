@@ -51,4 +51,10 @@
   <data name="Total" xml:space="preserve">
     <value>Total</value>
   </data>
+  <data name="Cupom aplicado: {0}% de desconto nos itens." xml:space="preserve">
+    <value>Coupon applied: {0}% off the items.</value>
+  </data>
+  <data name="Cupom {0}" xml:space="preserve">
+    <value>Coupon {0}</value>
+  </data>
 </root>

@@ -35,9 +35,10 @@ public static class TestEmails
         string customerId,
         Action<Order>? change = null,
         string language = Order.DefaultLanguage,
-        DateTimeOffset? preOrderShipsAt = null)
+        DateTimeOffset? preOrderShipsAt = null,
+        Coupon? coupon = null)
     {
-        var order = new Order(customerId, DateTimeOffset.UtcNow, [new OrderItem(KitAurora, "Kit Aurora (base)", 349.90m, 1)], Recife, TestShipping.Pac, language, preOrderShipsAt);
+        var order = new Order(customerId, DateTimeOffset.UtcNow, [new OrderItem(KitAurora, "Kit Aurora (base)", 349.90m, 1)], Recife, TestShipping.Pac, language, preOrderShipsAt, coupon);
         change?.Invoke(order);
 
         await using var scope = factory.Services.CreateAsyncScope();

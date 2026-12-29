@@ -102,6 +102,7 @@ Ordem obrigatória:
 
 - `mode = payment`, `ui_mode = elements` (Payment Element com a sessão do Checkout, ADR 0040; antes `hosted_page`). O `client_secret` da sessão vai **só para o dono** do pedido e nunca aparece em log; o Stripe.js é carregado direto de `js.stripe.com` com a chave publicável.
 - `line_items` em **`brl`**, montados **a partir do snapshot do pedido no servidor**. Preço vindo do cliente é ignorado.
+- **Cupom (ADR 0059):** o desconto é calculado pela loja e guardado em cada item do pedido (`UnitDiscount`); a linha de cada kit vai à Stripe pelo preço **já com desconto**, e o frete vai inteiro. Nunca usar os cupons da Stripe nem recalcular o desconto fora do domínio: o `amount_total` precisa continuar igual ao `Order.Total`. O código é conferido de novo no servidor no "Finalizar", antes da reserva.
 - `client_reference_id` = `orderId` e `metadata["order_id"]` = `orderId`.
 - `expires_at` = **criação do pedido (`Order.CreatedAt`) + 31 minutos** (ADR 0026). Nunca "agora": a nova tentativa com a mesma chave de idempotência precisa dos mesmos parâmetros, e a Stripe exige no mínimo 30 minutos.
 - `payment_method_options.pix.expires_after_seconds` = **1800**.

@@ -46,6 +46,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.TrackingCode)
             .HasMaxLength(Order.MaxTrackingCodeLength);
 
+        builder.Property(o => o.CouponCode)
+            .HasMaxLength(Coupon.MaxCodeLength);
+
         builder.Property<uint>("Version")
             .IsRowVersion();
 
@@ -71,6 +74,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             items.Property(i => i.ProductName)
                 .HasMaxLength(Product.MaxNameLength);
             items.Property(i => i.UnitPrice)
+                .HasPrecision(10, 2);
+            items.Property(i => i.UnitDiscount)
                 .HasPrecision(10, 2);
 
             items.HasOne<Product>()

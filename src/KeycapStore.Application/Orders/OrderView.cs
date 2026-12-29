@@ -23,6 +23,8 @@ public sealed record OrderView(
     DateTimeOffset? PreOrderShipsAt = null,
     PreOrderOutcome? PreOrderOutcome = null,
     DateTimeOffset? PreOrderCurrentShipsAt = null,
-    string? TrackingCode = null);
+    string? TrackingCode = null,
+    decimal Discount = 0m,
+    string? CouponCode = null);
 
 public sealed record OrderSummaryView(Guid Id, OrderStatus Status, DateTimeOffset CreatedAt, decimal Total, IReadOnlyList<OrderLineView> Lines);

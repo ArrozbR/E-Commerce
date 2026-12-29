@@ -146,6 +146,13 @@ else if (explanation is not null)
                 <dt>@Localizer["Itens"]</dt>
                 <dd>@Display.Price(Model.Lines.Sum(l => l.LineTotal))</dd>
             </div>
+            @if (Model.Discount > 0)
+            {
+                <div data-summary-discount>
+                    <dt>@Localizer["Cupom {0}", Model.CouponCode!]</dt>
+                    <dd>−@Display.Price(Model.Discount)</dd>
+                </div>
+            }
             <div>
                 <dt>
                     @Localizer["Frete"]
