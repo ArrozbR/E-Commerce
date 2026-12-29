@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 
 using KeycapStore.Application.Identity;
 using KeycapStore.Domain.Catalog;
@@ -305,5 +307,28 @@ public class AdminProductsPageTests(PostgresFixture postgres) : IClassFixture<Po
         Assert.Contains("Estoque baixo", twoLeftCard);
         Assert.DoesNotContain("Esgotado", twoLeftCard);
         Assert.Contains("Esgotado", CardOf(html, none));
+    }
+
+    [Fact]
+    public async Task Index_NewProductForm_FillsWholeRowsOfTwelveColumns()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, "admin-formulario@example.com");
+
+        var html = await PageAsync(admin, "/admin/products");
+
+        var start = html.IndexOf("data-new-product", StringComparison.Ordinal);
+        Assert.NotEqual(-1, start);
+        var form = html[start..html.IndexOf("</form>", start, StringComparison.Ordinal)];
+        var spans = Regex.Matches(form, @"md:col-span-(\d+)").Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToList();
+        Assert.NotEmpty(spans);
+        var row = 0;
+        foreach (var span in spans)
+        {
+            row += span;
+            Assert.True(row <= 12, $"Uma linha passou de 12 colunas: {string.Join(", ", spans)}");
+            row %= 12;
+        }
+        Assert.Equal(0, row);
     }
 }
