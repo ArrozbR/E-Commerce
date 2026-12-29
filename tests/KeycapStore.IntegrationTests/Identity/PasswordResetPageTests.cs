@@ -22,13 +22,15 @@ public partial class PasswordResetPageTests(PostgresFixture postgres) : IClassFi
         return await client.PostAsync(path, new FormUrlEncodedContent(fields));
     }
 
+    private const string WelcomeSubject = "Boas-vindas à KeycapStore: 10% na primeira compra";
+
     private static Task<HttpResponseMessage> AskForLinkAsync(HttpClient client, string email) =>
         PostAsync(client, "/Account/ForgotPassword", "/Account/ForgotPassword", new() { ["Email"] = email });
 
     private static async Task<string> ResetPathFromEmailAsync(WebApplicationFactory<Program> factory, FakeEmailSender sender, string email)
     {
         await DispatchAsync(factory);
-        var message = Assert.Single(sender.Sent, m => m.To == email);
+        var message = Assert.Single(sender.Sent, m => m.To == email && m.Subject != WelcomeSubject);
         var match = ResetLink().Match(message.TextBody);
         Assert.True(match.Success, "O e-mail não tem o link de troca de senha.");
         return match.Groups["path"].Value;
@@ -177,7 +179,7 @@ public partial class PasswordResetPageTests(PostgresFixture postgres) : IClassFi
         await DispatchAsync(factory);
 
         Assert.Contains("If there is an account with that e-mail", page);
-        Assert.Equal("Reset your password", Assert.Single(sender.Sent, m => m.To == email).Subject);
+        Assert.Equal("Reset your password", Assert.Single(sender.Sent, m => m.To == email && m.Subject != WelcomeSubject).Subject);
     }
 
     [Fact]

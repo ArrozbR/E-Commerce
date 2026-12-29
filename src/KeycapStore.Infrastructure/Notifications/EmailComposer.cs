@@ -69,6 +69,11 @@ internal sealed class EmailComposer(AppDbContext db, UserManager<IdentityUser> u
             return EmailTemplates.PasswordChanged(language, to, login, email.CreatedAt);
         }
 
+        if (email.Kind == EmailKind.Welcome)
+        {
+            return EmailTemplates.Welcome(language, to, Coupon.FirstPurchase, Link("Catalog"));
+        }
+
         if (email.Kind == EmailKind.BackInStock)
         {
             var product = await db.Products
