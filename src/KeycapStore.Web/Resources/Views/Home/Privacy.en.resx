@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Privacidade" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="A KeycapStore é uma loja de demonstração, feita como projeto de portfólio. Os kits não existem, nenhum pagamento é cobrado de verdade (a Stripe roda no modo teste) e nada é enviado. Mesmo assim, a loja guarda alguns dados, e esta página explica quais são, para que servem e como apagá-los." xml:space="preserve">
+    <value>KeycapStore is a demo store, built as a portfolio project. The kits do not exist, no payment is really charged (Stripe runs in test mode) and nothing is shipped. Even so, the store keeps some data, and this page explains which data, what it is for and how to delete it.</value>
+  </data>
+  <data name="Não use dados reais de cartão. Se preferir, use um nome e um endereço inventados." xml:space="preserve">
+    <value>Do not use real card details. If you prefer, use a made-up name and address.</value>
+  </data>
+  <data name="O que a loja guarda" xml:space="preserve">
+    <value>What the store keeps</value>
+  </data>
+  <data name="Sua conta: o e-mail e a senha, guardada só como hash (não dá para ler a senha de volta a partir dele). Se você entra com o Google, a loja guarda só o seu e-mail e o identificador da sua conta Google." xml:space="preserve">
+    <value>Your account: your e-mail and your password, stored only as a hash (the password cannot be read back from it). If you sign in with Google, the store keeps only your e-mail and your Google account ID.</value>
+  </data>
+  <data name="Seus pedidos: os kits, os valores, a situação, o nome e o endereço de entrega, a forma de envio e o código de rastreio." xml:space="preserve">
+    <value>Your orders: the kits, the amounts, the status, the delivery name and address, the shipping service and the tracking code.</value>
+  </data>
+  <data name="Só se você escolher: o endereço salvo, os avisos de “Avise-me quando voltar” e a inscrição nos e-mails de novidades." xml:space="preserve">
+    <value>Only if you choose to: your saved address, your “Notify me when it is back” alerts and your subscription to the news e-mails.</value>
+  </data>
+  <data name="Os dados do cartão e do Pix nunca passam pela loja: você digita direto no formulário da Stripe." xml:space="preserve">
+    <value>Card and Pix details never go through the store: you type them straight into Stripe's form.</value>
+  </data>
+  <data name="Quem mais recebe algum dado" xml:space="preserve">
+    <value>Who else receives any data</value>
+  </data>
+  <data name="Stripe: processa o pagamento e recebe o seu e-mail, os kits e o valor do pedido." xml:space="preserve">
+    <value>Stripe: processes the payment and receives your e-mail, the kits and the order amount.</value>
+  </data>
+  <data name="Melhor Envio: recebe só o CEP de entrega, as medidas dos pacotes e o valor dos kits (para o seguro), para cotar o frete." xml:space="preserve">
+    <value>Melhor Envio: receives only the delivery postal code, the package sizes and the value of the kits (for insurance), to quote the shipping.</value>
+  </data>
+  <data name="Google: só se você usar o “Entrar com o Google”." xml:space="preserve">
+    <value>Google: only if you use “Sign in with Google”.</value>
+  </data>
+  <data name="Gmail: é por onde a loja envia os e-mails, então recebe o seu endereço e o texto de cada e-mail." xml:space="preserve">
+    <value>Gmail: the store sends its e-mails through it, so it receives your address and the text of each e-mail.</value>
+  </data>
+  <data name="Oracle Cloud e Cloudflare R2: o servidor da loja e a cópia de segurança diária do banco, que é criptografada." xml:space="preserve">
+    <value>Oracle Cloud and Cloudflare R2: the store's server and the daily backup of the database, which is encrypted.</value>
+  </data>
+  <data name="Cookies" xml:space="preserve">
+    <value>Cookies</value>
+  </data>
+  <data name="A loja usa só os cookies de que precisa para funcionar: manter você logado, proteger os formulários contra envios falsificados, lembrar o idioma escolhido (por 1 ano), levar um aviso de uma página para a outra e completar o login com o Google. O tema claro ou escuro fica guardado no seu navegador." xml:space="preserve">
+    <value>The store uses only the cookies it needs to work: keeping you signed in, protecting forms against forged submissions, remembering your language (for 1 year), carrying a message from one page to the next and completing the Google sign-in. The light or dark theme is stored in your browser.</value>
+  </data>
+  <data name="Não há anúncios nem cookies de análise ou de rastreamento. As fontes e os scripts vêm da própria loja; só a página de pagamento carrega o formulário da Stripe, que segue a política de privacidade dela." xml:space="preserve">
+    <value>There are no ads and no analytics or tracking cookies. Fonts and scripts come from the store itself; only the payment page loads Stripe's form, which follows Stripe's own privacy policy.</value>
+  </data>
+  <data name="Por quanto tempo" xml:space="preserve">
+    <value>For how long</value>
+  </data>
+  <data name="A conta e o que está ligado a ela ficam guardados até você excluir a conta." xml:space="preserve">
+    <value>Your account and everything linked to it are kept until you delete the account.</value>
+  </data>
+  <data name="Ao excluir a conta, a loja apaga o login, o carrinho, o endereço salvo, os avisos e a inscrição nas novidades. Os pedidos continuam guardados como registro das vendas, sem ligação com a conta, mas com o nome e o endereço de entrega." xml:space="preserve">
+    <value>When you delete the account, the store deletes the login, the cart, the saved address, the alerts and the news subscription. Orders are kept as a record of the sales, no longer linked to the account, but with the delivery name and address.</value>
+  </data>
+  <data name="As cópias de segurança do banco guardam esses dados por até 29 dias. O servidor também registra o endereço IP de cada acesso, por segurança, e apaga esses registros em cerca de duas semanas." xml:space="preserve">
+    <value>Database backups keep this data for up to 29 days. The server also logs the IP address of each request, for security, and deletes these logs after about two weeks.</value>
+  </data>
+  <data name="O que você pode fazer" xml:space="preserve">
+    <value>What you can do</value>
+  </data>
+  <data name="Em Minha conta, você pode baixar todos os seus dados num arquivo, trocar o e-mail ou a senha, remover o endereço salvo, ligar ou desligar os e-mails de novidades e excluir a conta." xml:space="preserve">
+    <value>In My account, you can download all your data in a file, change your e-mail or password, remove your saved address, turn the news e-mails on or off and delete your account.</value>
+  </data>
+  <data name="Todo e-mail de novidades tem um link para sair com um clique." xml:space="preserve">
+    <value>Every news e-mail has a link to unsubscribe in one click.</value>
+  </data>
+  <data name="Ir para Minha conta" xml:space="preserve">
+    <value>Go to My account</value>
+  </data>
+  <data name="Ver o código da loja no GitHub" xml:space="preserve">
+    <value>See the store's code on GitHub</value>
+  </data>
+  <data name="Atualizada em 29/12/2026." xml:space="preserve">
+    <value>Last updated on December 29, 2026.</value>
+  </data>
+</root>

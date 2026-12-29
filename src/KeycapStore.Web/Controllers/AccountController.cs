@@ -90,7 +90,7 @@ public sealed class AccountController(
 
 
     [HttpGet]
-    public IActionResult Login() => View();
+    public IActionResult Login(string? returnUrl) => View(new LoginViewModel { ReturnUrl = returnUrl });
 
     [HttpPost]
     [EnableRateLimiting(AccountRateLimit.Login)]
@@ -113,7 +113,7 @@ public sealed class AccountController(
             return View(model);
         }
 
-        return RedirectToAction("Index", "Catalog");
+        return BackOrToTheCatalog(model.ReturnUrl);
     }
 
     [Authorize]
@@ -261,21 +261,22 @@ public sealed class AccountController(
     }
 
     [HttpPost]
-    public IActionResult ExternalLogin()
+    public IActionResult ExternalLogin(string? returnUrl)
     {
-        var properties = new AuthenticationProperties { RedirectUri = Url.Action(nameof(ExternalLoginCallback)) };
+        var callback = Url.Action(nameof(ExternalLoginCallback), new { returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null });
+        var properties = new AuthenticationProperties { RedirectUri = callback };
         properties.Items["LoginProvider"] = ExternalProviders.Google;
 
         return Challenge(properties, ExternalProviders.Google);
     }
 
     [HttpGet]
-    public async Task<IActionResult> ExternalLoginCallback(CancellationToken cancellationToken)
+    public async Task<IActionResult> ExternalLoginCallback(string? returnUrl, CancellationToken cancellationToken)
     {
         var result = await accounts.SignInWithExternalLoginAsync(CultureInfo.CurrentUICulture.Name, cancellationToken);
         if (result == ExternalLoginResult.SignedIn)
         {
-            return RedirectToAction("Index", "Catalog");
+            return BackOrToTheCatalog(returnUrl);
         }
 
         ModelState.AddModelError(string.Empty, text[result switch
@@ -285,8 +286,11 @@ public sealed class AccountController(
             _ => "Não foi possível entrar com o Google. Tente de novo.",
         }].Value);
 
-        return View(nameof(Login), new LoginViewModel());
+        return View(nameof(Login), new LoginViewModel { ReturnUrl = returnUrl });
     }
+
+    private IActionResult BackOrToTheCatalog(string? returnUrl) =>
+        Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Catalog");
 
     [HttpPost]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
