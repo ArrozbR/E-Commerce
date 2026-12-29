@@ -1,6 +1,57 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = Localizer["Privacidade"].Value;
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="mx-auto max-w-3xl">
+    <h1>@Localizer["Privacidade"]</h1>
+    <p class="text-lg text-muted">@Localizer["A KeycapStore é uma loja de demonstração, feita como projeto de portfólio. Os kits não existem, nenhum pagamento é cobrado de verdade (a Stripe roda no modo teste) e nada é enviado. Mesmo assim, a loja guarda alguns dados, e esta página explica quais são, para que servem e como apagá-los."]</p>
+    <p class="rounded-xl border border-brand/40 px-5 py-4 font-medium">@Localizer["Não use dados reais de cartão. Se preferir, use um nome e um endereço inventados."]</p>
+
+    <section class="card mt-6" aria-labelledby="data-title">
+        <h2 id="data-title" class="mt-0">@Localizer["O que a loja guarda"]</h2>
+        <ul class="mb-0 list-disc space-y-2 pl-5">
+            <li>@Localizer["Sua conta: o e-mail e a senha, guardada só como hash (não dá para ler a senha de volta a partir dele). Se você entra com o Google, a loja guarda só o seu e-mail e o identificador da sua conta Google."]</li>
+            <li>@Localizer["Seus pedidos: os kits, os valores, a situação, o nome e o endereço de entrega, a forma de envio e o código de rastreio."]</li>
+            <li>@Localizer["Só se você escolher: o endereço salvo, os avisos de “Avise-me quando voltar” e a inscrição nos e-mails de novidades."]</li>
+            <li>@Localizer["Os dados do cartão e do Pix nunca passam pela loja: você digita direto no formulário da Stripe."]</li>
+        </ul>
+    </section>
+
+    <section class="card mt-6" aria-labelledby="partners-title">
+        <h2 id="partners-title" class="mt-0">@Localizer["Quem mais recebe algum dado"]</h2>
+        <ul class="mb-0 list-disc space-y-2 pl-5">
+            <li>@Localizer["Stripe: processa o pagamento e recebe o seu e-mail, os kits e o valor do pedido."]</li>
+            <li>@Localizer["Melhor Envio: recebe só o CEP de entrega, as medidas dos pacotes e o valor dos kits (para o seguro), para cotar o frete."]</li>
+            <li>@Localizer["Google: só se você usar o “Entrar com o Google”."]</li>
+            <li>@Localizer["Gmail: é por onde a loja envia os e-mails, então recebe o seu endereço e o texto de cada e-mail."]</li>
+            <li>@Localizer["Oracle Cloud e Cloudflare R2: o servidor da loja e a cópia de segurança diária do banco, que é criptografada."]</li>
+        </ul>
+    </section>
+
+    <section class="card mt-6" aria-labelledby="cookies-title">
+        <h2 id="cookies-title" class="mt-0">@Localizer["Cookies"]</h2>
+        <p>@Localizer["A loja usa só os cookies de que precisa para funcionar: manter você logado, proteger os formulários contra envios falsificados, lembrar o idioma escolhido (por 1 ano), levar um aviso de uma página para a outra e completar o login com o Google. O tema claro ou escuro fica guardado no seu navegador."]</p>
+        <p class="mb-0">@Localizer["Não há anúncios nem cookies de análise ou de rastreamento. As fontes e os scripts vêm da própria loja; só a página de pagamento carrega o formulário da Stripe, que segue a política de privacidade dela."]</p>
+    </section>
+
+    <section class="card mt-6" aria-labelledby="retention-title">
+        <h2 id="retention-title" class="mt-0">@Localizer["Por quanto tempo"]</h2>
+        <ul class="mb-0 list-disc space-y-2 pl-5">
+            <li>@Localizer["A conta e o que está ligado a ela ficam guardados até você excluir a conta."]</li>
+            <li>@Localizer["Ao excluir a conta, a loja apaga o login, o carrinho, o endereço salvo, os avisos e a inscrição nas novidades. Os pedidos continuam guardados como registro das vendas, sem ligação com a conta, mas com o nome e o endereço de entrega."]</li>
+            <li>@Localizer["As cópias de segurança do banco guardam esses dados por até 29 dias. O servidor também registra o endereço IP de cada acesso, por segurança, e apaga esses registros em cerca de duas semanas."]</li>
+        </ul>
+    </section>
+
+    <section class="card mt-6" aria-labelledby="rights-title">
+        <h2 id="rights-title" class="mt-0">@Localizer["O que você pode fazer"]</h2>
+        <p>@Localizer["Em Minha conta, você pode baixar todos os seus dados num arquivo, trocar o e-mail ou a senha, remover o endereço salvo, ligar ou desligar os e-mails de novidades e excluir a conta."]</p>
+        <p>@Localizer["Todo e-mail de novidades tem um link para sair com um clique."]</p>
+        <p class="mb-0 flex flex-wrap gap-x-6 gap-y-2">
+            <a asp-controller="Account" asp-action="Index">@Localizer["Ir para Minha conta"] &rarr;</a>
+            <a href="https://github.com/ArrozbR/E-Commerce">@Localizer["Ver o código da loja no GitHub"] &rarr;</a>
+        </p>
+    </section>
+
+    <p class="mt-6 text-sm text-muted">@Localizer["Atualizada em 29/12/2026."]</p>
+</div>

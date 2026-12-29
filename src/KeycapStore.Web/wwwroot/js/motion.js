@@ -31,7 +31,7 @@
 
         gsap.set(items, { y: 28 });
 
-        const show = (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 });
+        const show = (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08, clearProps: "transform" });
         if (window.ScrollTrigger) {
             gsap.registerPlugin(window.ScrollTrigger);
             window.ScrollTrigger.batch(items, { start: "top 95%", once: true, onEnter: show });
@@ -424,7 +424,7 @@
     function enhance(container) {
         const items = container.querySelectorAll("[data-reveal]");
         if (items.length > 0 && animate && root.classList.contains("motion-ready")) {
-            gsap.fromTo(items, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.05 });
+            gsap.fromTo(items, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.05, clearProps: "transform" });
         } else {
             items.forEach((item) => {
                 item.style.opacity = "1";
