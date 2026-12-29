@@ -285,8 +285,53 @@ public class AdminProductsPageTests(PostgresFixture postgres) : IClassFixture<Po
         var start = html.IndexOf($"data-admin-product=\"{productId}\"", StringComparison.Ordinal);
         Assert.NotEqual(-1, start);
         var next = html.IndexOf("data-admin-product=\"", start + 1, StringComparison.Ordinal);
+        var section = html.IndexOf("data-off-sale-products", start, StringComparison.Ordinal);
+        if (section != -1 && (next == -1 || section < next))
+        {
+            next = section;
+        }
 
         return next == -1 ? html[start..] : html[start..next];
+    }
+
+    private static bool IsInTheOffSaleSection(string html, Guid productId)
+    {
+        var section = html.IndexOf("data-off-sale-products", StringComparison.Ordinal);
+        var card = html.IndexOf($"data-admin-product=\"{productId}\"", StringComparison.Ordinal);
+        Assert.NotEqual(-1, card);
+
+        return section != -1 && card > section;
+    }
+
+    [Fact]
+    public async Task Index_OffSaleProducts_GoToACollapsedSectionAtTheEnd_WithTheCount()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, "admin-fora-de-venda@example.com");
+        var onSale = await SaveProductAsync(factory, "Kit Segue À Venda", stock: 5);
+        var offSale = await SaveProductAsync(factory, "Kit Guardado No Fim", stock: 5);
+        await PostAsync(admin, $"/admin/products/{offSale}/deactivate");
+        int offSaleCount;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            offSaleCount = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Products.CountAsync(p => !p.IsActive);
+        }
+
+        var html = await PageAsync(admin, "/admin/products");
+
+        Assert.False(IsInTheOffSaleSection(html, onSale));
+        Assert.True(IsInTheOffSaleSection(html, offSale));
+        Assert.Contains($"Fora de venda ({offSaleCount})</summary>", html);
+        var section = html.IndexOf("data-off-sale-products", StringComparison.Ordinal);
+        Assert.DoesNotContain(" open", html[html.LastIndexOf("<details", section, StringComparison.Ordinal)..html.IndexOf('>', section)]);
+        Assert.Contains("Voltar à venda", CardOf(html, offSale));
+
+        admin.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Den-US%7Cuic%3Den-US");
+        Assert.Contains($"Off sale ({offSaleCount})</summary>", await PageAsync(admin, "/admin/products"));
+
+        await PostAsync(admin, $"/admin/products/{offSale}/activate");
+
+        Assert.False(IsInTheOffSaleSection(await PageAsync(admin, "/admin/products"), offSale));
     }
 
     [Fact]
