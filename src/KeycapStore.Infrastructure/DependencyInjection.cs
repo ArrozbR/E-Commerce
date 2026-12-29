@@ -52,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<ISavedAddressService, SavedAddressService>();
         services.AddScoped<IOrphanOrderReleaser, OrphanOrderReleaser>();
         services.AddScoped<IPreOrderCloser, PreOrderCloser>();
+        services.AddScoped<IRestocker, Restocker>();
         services.AddHostedService<OrderMaintenanceJob>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddOptions<StripeOptions>()

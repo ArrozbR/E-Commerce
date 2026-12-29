@@ -91,6 +91,7 @@
             StockMovementReason.Returned => Localizer["Devolução do pedido {0}", order],
             StockMovementReason.LateReservation => Localizer["Nova reserva do pedido {0} (pagamento atrasado)", order],
             StockMovementReason.Adjusted => Localizer["Ajuste do admin"],
+            StockMovementReason.Restocked => Localizer["Reposição automática"],
             _ => new HtmlString(movement.Reason.ToString()),
         };
     }

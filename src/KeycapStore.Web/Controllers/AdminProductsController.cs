@@ -16,14 +16,14 @@ namespace KeycapStore.Web.Controllers;
 [Authorize(Roles = Roles.Admin)]
 [DomainExceptionFilter]
 [Route("admin/products")]
-public sealed class AdminProductsController(IProductAdminService products, IStringLocalizer<SharedResource> text) : Controller
+public sealed class AdminProductsController(IProductAdminService products, IStringLocalizer<SharedResource> text, TimeProvider clock) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var list = await products.ListAsync(cancellationToken);
 
-        return View(list);
+        return View(new AdminProductsPageViewModel(list, RestockSchedule.NextStartAfter(clock.GetUtcNow())));
     }
 
     [HttpGet("{id:guid}/stock")]
@@ -112,6 +112,28 @@ public sealed class AdminProductsController(IProductAdminService products, IStri
         return result == StockAdjustmentResult.Adjusted
             ? BackWithMessage(text["Estoque ajustado em {0}.", delta.ToString("+#;-#", CultureInfo.InvariantCulture)].Value)
             : BackWithError(text["Ajuste recusado: o estoque ficaria negativo."].Value);
+    }
+
+    [HttpPost("{id:guid}/restock-level")]
+    public async Task<IActionResult> RestockLevel(Guid id, int? level, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid || level is < 1 or > Product.MaxRestockLevel)
+        {
+            return BackWithError(text["Nível inválido: use um número de 1 a {0}, ou deixe vazio para não repor.", Product.MaxRestockLevel].Value);
+        }
+
+        try
+        {
+            await products.ChangeRestockLevelAsync(id, level, cancellationToken);
+        }
+        catch (InvalidOperationException)
+        {
+            return BackWithError(text["Pré-venda não tem reposição automática."].Value);
+        }
+
+        return level is { } value
+            ? BackWithMessage(text["Nível de reposição salvo: {0}.", value].Value)
+            : BackWithMessage(text["Reposição desligada para este kit."].Value);
     }
 
     [HttpPost("{id:guid}/activate")]

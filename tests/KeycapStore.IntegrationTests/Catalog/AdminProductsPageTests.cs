@@ -383,4 +383,91 @@ public class AdminProductsPageTests(PostgresFixture postgres) : IClassFixture<Po
         Assert.Equal(HttpStatusCode.Forbidden, (await customer.GetAsync($"/admin/products/{productId}/stock")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/admin/products/{Guid.NewGuid()}/stock")).StatusCode);
     }
+
+    [Fact]
+    public async Task RestockLevel_IsSavedAndCleared_FromTheCard()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, "admin-nivel@example.com");
+        var productId = await SaveProductAsync(factory, "Kit Com Nível", stock: 4);
+
+        var saved = await PostAsync(admin, $"/admin/products/{productId}/restock-level", new() { ["level"] = "20" });
+        var page = await PageAsync(admin, "/admin/products");
+
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+        Assert.Equal(20, (await ProductAsync(factory, "Kit Com Nível"))!.RestockLevel);
+        Assert.Contains("Nível de reposição salvo: 20.", page);
+        Assert.Contains($"data-restock-form=\"{productId}\"", page);
+        Assert.Matches($"id=\"restock-{productId}\"[^>]*value=\"20\"", page);
+
+        await PostAsync(admin, $"/admin/products/{productId}/restock-level", new() { ["level"] = "" });
+
+        Assert.Null((await ProductAsync(factory, "Kit Com Nível"))!.RestockLevel);
+        Assert.Contains("Reposição desligada para este kit.", await PageAsync(admin, "/admin/products"));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-3")]
+    [InlineData("10001")]
+    [InlineData("abc")]
+    public async Task RestockLevel_Invalid_IsRefusedWithAMessage_AndKeepsTheLevel(string level)
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, $"admin-nivel-invalido-{level}@example.com");
+        var productId = await SaveProductAsync(factory, $"Kit Nível Inválido {level}", stock: 4);
+        await PostAsync(admin, $"/admin/products/{productId}/restock-level", new() { ["level"] = "12" });
+
+        await PostAsync(admin, $"/admin/products/{productId}/restock-level", new() { ["level"] = level });
+
+        Assert.Equal(12, (await ProductAsync(factory, $"Kit Nível Inválido {level}"))!.RestockLevel);
+        Assert.Contains("Nível inválido: use um número de 1 a 10000, ou deixe vazio para não repor.", await PageAsync(admin, "/admin/products"));
+    }
+
+    [Fact]
+    public async Task RestockLevel_OnAPreOrder_HasNoField_AndIsRefused()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var admin = await AdminClientAsync(factory, "admin-nivel-pre-venda@example.com");
+        var productId = await TestPreOrders.SaveOpenAsync(factory, "Kit Pré-venda Sem Nível", slots: 10, minimum: 1);
+
+        Assert.DoesNotContain($"data-restock-form=\"{productId}\"", await PageAsync(admin, "/admin/products"));
+
+        await PostAsync(admin, $"/admin/products/{productId}/restock-level", new() { ["level"] = "20" });
+
+        Assert.Null((await ProductAsync(factory, "Kit Pré-venda Sem Nível"))!.RestockLevel);
+        Assert.Contains("Pré-venda não tem reposição automática.", await PageAsync(admin, "/admin/products"));
+    }
+
+    [Fact]
+    public async Task Index_ShowsTheNextAndTheLastRestock_AndTheStatementNamesIt()
+    {
+        var clock = new FixedClock(RestockSchedule.StartOf(0).AddHours(1));
+        await using var factory = await postgres.CreateMigratedFactoryAsync(clock);
+        var admin = await AdminClientAsync(factory, "admin-proxima-reposicao@example.com");
+        Guid productId;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var products = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+            productId = await products.CreateAsync("Kit Reposto Na Página", 100m, 7, TestPackage.Standard);
+            await products.ChangeRestockLevelAsync(productId, 20);
+            await scope.ServiceProvider.GetRequiredService<IRestocker>().RestockAsync();
+        }
+
+        var page = await PageAsync(admin, "/admin/products");
+        var statement = await PageAsync(admin, $"/admin/products/{productId}/stock");
+
+        Assert.Contains("Próxima reposição automática: 18/01/2027 09:00", page);
+        Assert.Contains("Última reposição: +13 em 04/01/2027 10:00", page);
+        Assert.Contains("data-movement=\"Restocked\" data-quantity=\"13\"", statement);
+        Assert.Contains("Reposição automática", statement);
+        Assert.Contains("data-stock-balance=\"ok\"", statement);
+
+        admin.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Den-US%7Cuic%3Den-US");
+        var english = await PageAsync(admin, "/admin/products");
+
+        Assert.Contains("Next automatic restock: 1/18/2027 9:00", english);
+        Assert.Contains("Last restock: +13 on 1/4/2027 10:00", english);
+        Assert.Contains("Automatic restock", await PageAsync(admin, $"/admin/products/{productId}/stock"));
+    }
 }

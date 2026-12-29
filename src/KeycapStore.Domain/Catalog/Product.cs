@@ -4,6 +4,7 @@ public sealed class Product
 {
     public const int MaxNameLength = 150;
     public const int LowStockThreshold = 3;
+    public const int MaxRestockLevel = 10_000;
 
     public Guid Id { get; private set; }
     public string Name { get; private set; }
@@ -25,6 +26,8 @@ public sealed class Product
     public string PaletteLegends { get; private set; }
     public string PaletteAccent { get; private set; }
     public KitKind KitKind { get; private set; }
+
+    public int? RestockLevel { get; private set; }
 
     public ProductPackage Package => new(WeightKg, WidthCm, HeightCm, LengthCm);
 
@@ -126,6 +129,22 @@ public sealed class Product
 
         Name = name;
         Price = price;
+    }
+
+    public void ChangeRestockLevel(int? level)
+    {
+        if (PreOrder is not null)
+        {
+            throw new InvalidOperationException("Pré-venda não tem reposição automática.");
+        }
+
+        if (level is { } value)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value, nameof(level));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, MaxRestockLevel, nameof(level));
+        }
+
+        RestockLevel = level;
     }
 
     public void ChangePackage(ProductPackage package)

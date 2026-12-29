@@ -66,6 +66,14 @@ public sealed class PostgresFixture : IAsyncLifetime
         return factory;
     }
 
+    public async Task<WebApplicationFactory<Program>> CreateMigratedFactoryAsync(FixedClock clock)
+    {
+        var factory = CreateFactory()
+            .WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock)));
+        await factory.Services.MigrateDatabaseAsync();
+        return factory;
+    }
+
     public async Task<WebApplicationFactory<Program>> CreateMigratedFactoryAsync(IPaymentGateway payments)
     {
         var factory = CreateFactory()
