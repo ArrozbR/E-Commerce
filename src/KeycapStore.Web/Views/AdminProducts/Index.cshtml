@@ -1,4 +1,5 @@
-﻿@using KeycapStore.Web.Models
+﻿@using KeycapStore.Domain.Catalog
+@using KeycapStore.Web.Models
 @model IReadOnlyList<KeycapStore.Application.Catalog.AdminProductView>
 @{
     ViewData["Title"] = Localizer["Produtos"].Value;
@@ -15,138 +16,195 @@
     <div class="alert alert-danger">@error</div>
 }
 
-<h2 class="mt-4">@Localizer["Novo produto"]</h2>
-<form asp-action="Create" method="post" class="mb-8 grid items-end gap-3 md:grid-cols-12">
-    <div class="md:col-span-4">
-        <label for="new-name" class="label">@Localizer["Nome"]</label>
-        <input id="new-name" name="Name" class="input" maxlength="@KeycapStore.Domain.Catalog.Product.MaxNameLength" required />
-    </div>
-    <div class="md:col-span-2">
-        <label for="new-price" class="label">@Localizer["Preço (R$)"]</label>
-        <input id="new-price" name="Price" class="input" placeholder="@ProductFormViewModel.FormatPrice(199.90m)" inputmode="decimal" required />
-    </div>
-    <div class="md:col-span-2">
-        <label for="new-stock" class="label">@Localizer["Estoque inicial"]</label>
-        <input id="new-stock" name="Stock" type="number" min="0" max="@AdminLimits.MaxStockChange" value="0" class="input" required />
-    </div>
-    <div class="md:col-span-2">
-        <label for="new-weight" class="label">@Localizer["Peso (kg)"]</label>
-        <input id="new-weight" name="Weight" class="input" placeholder="@ProductFormViewModel.FormatWeight(0.8m)" inputmode="decimal" required />
-    </div>
-    <div class="md:col-span-4">
-        <label class="label">@Localizer["Medidas da caixa (cm)"]</label>
-        <div class="flex gap-1">
-            <input name="WidthCm" type="number" min="1" max="@KeycapStore.Domain.Catalog.ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Largura"]" aria-label="@Localizer["Largura"]" required />
-            <input name="HeightCm" type="number" min="1" max="@KeycapStore.Domain.Catalog.ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Altura"]" aria-label="@Localizer["Altura"]" required />
-            <input name="LengthCm" type="number" min="1" max="@KeycapStore.Domain.Catalog.ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Comprimento"]" aria-label="@Localizer["Comprimento"]" required />
+<details class="card mb-8" data-new-product>
+    <summary class="cursor-pointer font-display text-lg font-semibold">@Localizer["Novo produto"]</summary>
+    <form asp-action="Create" method="post" class="mt-5 grid items-end gap-3 md:grid-cols-12">
+        <div class="md:col-span-4">
+            <label for="new-name" class="label">@Localizer["Nome"]</label>
+            <input id="new-name" name="Name" class="input" maxlength="@Product.MaxNameLength" required />
         </div>
-    </div>
-    <div class="md:col-span-12">
-        <div class="check">
-            <input id="new-preorder" name="IsPreOrder" type="checkbox" value="true" class="check-input" />
-            <label for="new-preorder" class="check-label">@Localizer["Pré-venda (as vagas são o estoque inicial; nada disso muda depois)"]</label>
+        <div class="md:col-span-2">
+            <label for="new-price" class="label">@Localizer["Preço (R$)"]</label>
+            <input id="new-price" name="Price" class="input" placeholder="@ProductFormViewModel.FormatPrice(199.90m)" inputmode="decimal" required />
         </div>
-    </div>
-    <div class="md:col-span-3">
-        <label for="new-preorder-ends" class="label">@Localizer["Fim da campanha"]</label>
-        <input id="new-preorder-ends" name="PreOrderEndsAt" type="datetime-local" class="input" />
-    </div>
-    <div class="md:col-span-3">
-        <label for="new-preorder-ships" class="label">@Localizer["Envio previsto"]</label>
-        <input id="new-preorder-ships" name="PreOrderShipsOn" type="date" class="input" />
-    </div>
-    <div class="md:col-span-3">
-        <label for="new-preorder-minimum" class="label">@Localizer["Mínimo para o lote sair"]</label>
-        <input id="new-preorder-minimum" name="PreOrderMinimum" type="number" min="1" class="input" />
-    </div>
-    <div class="md:col-span-12">
-        <button type="submit" class="btn btn-primary">@Localizer["Criar produto"]</button>
-    </div>
-</form>
+        <div class="md:col-span-2">
+            <label for="new-stock" class="label">@Localizer["Estoque inicial"]</label>
+            <input id="new-stock" name="Stock" type="number" min="0" max="@AdminLimits.MaxStockChange" value="0" class="input" required />
+        </div>
+        <div class="md:col-span-2">
+            <label for="new-weight" class="label">@Localizer["Peso (kg)"]</label>
+            <input id="new-weight" name="Weight" class="input" placeholder="@ProductFormViewModel.FormatWeight(0.8m)" inputmode="decimal" required />
+        </div>
+        <div class="md:col-span-4">
+            <label class="label">@Localizer["Medidas da caixa (cm)"]</label>
+            <div class="flex gap-1">
+                <input name="WidthCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Largura"]" aria-label="@Localizer["Largura"]" required />
+                <input name="HeightCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Altura"]" aria-label="@Localizer["Altura"]" required />
+                <input name="LengthCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input" placeholder="@Localizer["Comprimento"]" aria-label="@Localizer["Comprimento"]" required />
+            </div>
+        </div>
+        <div class="md:col-span-12">
+            <div class="check">
+                <input id="new-preorder" name="IsPreOrder" type="checkbox" value="true" class="check-input" />
+                <label for="new-preorder" class="check-label">@Localizer["Pré-venda (as vagas são o estoque inicial; nada disso muda depois)"]</label>
+            </div>
+        </div>
+        <div class="md:col-span-3">
+            <label for="new-preorder-ends" class="label">@Localizer["Fim da campanha"]</label>
+            <input id="new-preorder-ends" name="PreOrderEndsAt" type="datetime-local" class="input" />
+        </div>
+        <div class="md:col-span-3">
+            <label for="new-preorder-ships" class="label">@Localizer["Envio previsto"]</label>
+            <input id="new-preorder-ships" name="PreOrderShipsOn" type="date" class="input" />
+        </div>
+        <div class="md:col-span-3">
+            <label for="new-preorder-minimum" class="label">@Localizer["Mínimo para o lote sair"]</label>
+            <input id="new-preorder-minimum" name="PreOrderMinimum" type="number" min="1" class="input" />
+        </div>
+        <div class="md:col-span-12">
+            <button type="submit" class="btn btn-primary">@Localizer["Criar produto"]</button>
+        </div>
+    </form>
+</details>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>@Localizer["Nome, preço, peso (kg) e medidas (L × A × C, cm)"]</th>
-            <th class="text-end">@Localizer["Estoque"]</th>
-            <th>@Localizer["Ajustar estoque"]</th>
-            <th>@Localizer["Situação"]</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var product in Model)
-        {
-            <tr class="@(product.IsActive ? "" : "opacity-60")">
-                <td>
-                    <form asp-action="Edit" asp-route-id="@product.Id" method="post" class="flex flex-wrap gap-1">
-                        <input name="Name" value="@product.Name" class="input input-sm" maxlength="@KeycapStore.Domain.Catalog.Product.MaxNameLength" required />
-                        <input name="Price" value="@ProductFormViewModel.FormatPrice(product.Price)" class="input input-sm" style="max-width: 7rem" inputmode="decimal" aria-label="@Localizer["Preço (R$)"]" required />
-                        <input name="Weight" value="@ProductFormViewModel.FormatWeight(product.WeightKg)" class="input input-sm" style="max-width: 5rem" inputmode="decimal" aria-label="@Localizer["Peso (kg)"]" required />
-                        <input name="WidthCm" value="@product.WidthCm" type="number" min="1" max="@KeycapStore.Domain.Catalog.ProductPackage.MaxSideCm" class="input input-sm" style="max-width: 4.5rem" aria-label="@Localizer["Largura"]" required />
-                        <input name="HeightCm" value="@product.HeightCm" type="number" min="1" max="@KeycapStore.Domain.Catalog.ProductPackage.MaxSideCm" class="input input-sm" style="max-width: 4.5rem" aria-label="@Localizer["Altura"]" required />
-                        <input name="LengthCm" value="@product.LengthCm" type="number" min="1" max="@KeycapStore.Domain.Catalog.ProductPackage.MaxSideCm" class="input input-sm" style="max-width: 4.5rem" aria-label="@Localizer["Comprimento"]" required />
-                        <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Salvar"]</button>
+<ul class="m-0 flex list-none flex-col gap-6 p-0">
+    @foreach (var product in Model)
+    {
+        var id = product.Id;
+        var palette = product.Palette ?? KitPalette.Neutral;
+        var isRegularOnSale = product.IsActive && product.PreOrder is null;
+        <li class="card @(product.IsActive ? "" : "border-dashed")" data-admin-product="@id">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="mb-2 mt-0 text-xl">@product.Name</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if (product.IsActive)
+                        {
+                            <span class="badge badge-success">@Localizer["À venda"]</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-neutral">@Localizer["Fora de venda"]</span>
+                        }
+                        @if (product.PreOrder is not null)
+                        {
+                            <span class="badge badge-info">@Localizer["Pré-venda"]</span>
+                        }
+                        @if (isRegularOnSale && product.Stock == 0)
+                        {
+                            <span class="badge badge-danger">@Localizer["Esgotado"]</span>
+                        }
+                        else if (isRegularOnSale && product.Stock <= Product.LowStockThreshold)
+                        {
+                            <span class="badge badge-warning">@Localizer["Estoque baixo"]</span>
+                        }
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="font-display text-3xl font-semibold leading-none" data-stock="@id">@product.Stock</div>
+                    <div class="mt-1 text-sm text-muted">@(product.PreOrder is null ? Localizer["em estoque"] : Localizer["vagas"])</div>
+                </div>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-5">
+                <div class="flex flex-col gap-6 lg:col-span-3">
+                    <form asp-action="Edit" asp-route-id="@id" method="post" class="grid items-end gap-3 sm:grid-cols-6">
+                        <div class="sm:col-span-6">
+                            <label for="name-@id" class="label">@Localizer["Nome"]</label>
+                            <input id="name-@id" name="Name" value="@product.Name" class="input input-sm" maxlength="@Product.MaxNameLength" required />
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="price-@id" class="label">@Localizer["Preço (R$)"]</label>
+                            <input id="price-@id" name="Price" value="@ProductFormViewModel.FormatPrice(product.Price)" class="input input-sm" inputmode="decimal" required />
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="weight-@id" class="label">@Localizer["Peso (kg)"]</label>
+                            <input id="weight-@id" name="Weight" value="@ProductFormViewModel.FormatWeight(product.WeightKg)" class="input input-sm" inputmode="decimal" required />
+                        </div>
+                        <div class="sm:col-span-6">
+                            <span class="label">@Localizer["Medidas da caixa (cm)"]</span>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input name="WidthCm" value="@product.WidthCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input input-sm" placeholder="@Localizer["Largura"]" aria-label="@Localizer["Largura"]" required />
+                                <input name="HeightCm" value="@product.HeightCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input input-sm" placeholder="@Localizer["Altura"]" aria-label="@Localizer["Altura"]" required />
+                                <input name="LengthCm" value="@product.LengthCm" type="number" min="1" max="@ProductPackage.MaxSideCm" class="input input-sm" placeholder="@Localizer["Comprimento"]" aria-label="@Localizer["Comprimento"]" required />
+                            </div>
+                        </div>
+                        <div class="sm:col-span-6">
+                            <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Salvar"]</button>
+                        </div>
                     </form>
-                    @{
-                        var palette = product.Palette ?? KeycapStore.Domain.Catalog.KitPalette.Neutral;
-                    }
-                    <form asp-action="Palette" asp-route-id="@product.Id" method="post" class="mt-1 flex flex-wrap items-center gap-2">
-                        <span class="text-xs text-muted">@Localizer["Visual do kit:"]</span>
-                        <select name="Kind" class="select input-sm w-auto" aria-label="@Localizer["Tipo do kit"]">
-                            @foreach (var kind in Enum.GetValues<KeycapStore.Domain.Catalog.KitKind>())
-                            {
-                                <option value="@kind" selected="@(kind == product.KitKind)">@Localizer[KitKindText.For(kind)]</option>
-                            }
-                        </select>
-                        <label class="flex items-center gap-1 text-xs">@Localizer["Teclas"] <input name="Keys" type="color" value="@palette.Keys" class="h-7 w-9 cursor-pointer rounded border border-line bg-bg" /></label>
-                        <label class="flex items-center gap-1 text-xs">@Localizer["Legendas"] <input name="Legends" type="color" value="@palette.Legends" class="h-7 w-9 cursor-pointer rounded border border-line bg-bg" /></label>
-                        <label class="flex items-center gap-1 text-xs">@Localizer["Destaque"] <input name="Accent" type="color" value="@palette.Accent" class="h-7 w-9 cursor-pointer rounded border border-line bg-bg" /></label>
-                        <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Salvar cores"]</button>
+
+                    <form asp-action="Palette" asp-route-id="@id" method="post" class="border-t border-line pt-5">
+                        <h3 class="mb-3 text-base">@Localizer["Visual do kit"]</h3>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <select name="Kind" class="select input-sm w-auto" aria-label="@Localizer["Tipo do kit"]">
+                                @foreach (var kind in Enum.GetValues<KitKind>())
+                                {
+                                    <option value="@kind" selected="@(kind == product.KitKind)">@Localizer[KitKindText.For(kind)]</option>
+                                }
+                            </select>
+                            <label class="flex items-center gap-1 text-sm">@Localizer["Teclas"] <input name="Keys" type="color" value="@palette.Keys" class="h-8 w-10 cursor-pointer rounded border border-line bg-bg" /></label>
+                            <label class="flex items-center gap-1 text-sm">@Localizer["Legendas"] <input name="Legends" type="color" value="@palette.Legends" class="h-8 w-10 cursor-pointer rounded border border-line bg-bg" /></label>
+                            <label class="flex items-center gap-1 text-sm">@Localizer["Destaque"] <input name="Accent" type="color" value="@palette.Accent" class="h-8 w-10 cursor-pointer rounded border border-line bg-bg" /></label>
+                            <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Salvar cores"]</button>
+                        </div>
                     </form>
+                </div>
+
+                <div class="flex flex-col gap-6 lg:col-span-2 lg:border-l lg:border-line lg:pl-6">
+                    <form asp-action="AdjustStock" asp-route-id="@id" method="post">
+                        <label for="delta-@id" class="label">@Localizer["Ajustar estoque"]</label>
+                        <div class="flex gap-2">
+                            <input id="delta-@id" name="delta" type="number" min="-@AdminLimits.MaxStockChange" max="@AdminLimits.MaxStockChange" placeholder="@Localizer["+10 ou -2"]" class="input input-sm min-w-0 flex-1" required />
+                            <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Ajustar"]</button>
+                        </div>
+                    </form>
+
                     @if (product.PreOrder is { } campaign)
                     {
-                        <small class="text-muted">@Localizer["Pré-venda até {0} · envio previsto em {1} · mínimo {2}", Display.DateAndTime(campaign.EndsAt), Display.Date(campaign.ShipsAt), campaign.MinimumUnits]</small>
-                        @if (product.CanReschedule)
+                        <div class="border-t border-line pt-5">
+                            <h3 class="mb-1 text-base">@Localizer["Pré-venda"]</h3>
+                            <p class="@(product.CanReschedule ? "mb-3" : "mb-0") text-sm text-muted">@Localizer["Pré-venda até {0} · envio previsto em {1} · mínimo {2}", Display.DateAndTime(campaign.EndsAt), Display.Date(campaign.ShipsAt), campaign.MinimumUnits]</p>
+                            @if (product.CanReschedule)
+                            {
+                                <form asp-action="Reschedule" asp-route-id="@id" method="post" class="grid items-end gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label for="ends-@id" class="label">@Localizer["Fim da campanha"]</label>
+                                        <input id="ends-@id" name="PreOrderEndsAt" type="datetime-local" value="@PreOrderScheduleViewModel.FormatEnd(campaign.EndsAt)" class="input input-sm" required />
+                                    </div>
+                                    <div>
+                                        <label for="ships-@id" class="label">@Localizer["Envio previsto"]</label>
+                                        <input id="ships-@id" name="PreOrderShipsOn" type="date" value="@PreOrderScheduleViewModel.FormatShip(campaign.ShipsAt)" class="input input-sm" required />
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Salvar datas"]</button>
+                                    </div>
+                                </form>
+                            }
+                        </div>
+                    }
+
+                    <div class="border-t border-line pt-5">
+                        <h3 class="mb-3 text-base">@Localizer["Situação"]</h3>
+                        @if (product.IsActive)
                         {
-                            <form asp-action="Reschedule" asp-route-id="@product.Id" method="post" class="flex flex-wrap gap-1 mt-1">
-                                <input name="PreOrderEndsAt" type="datetime-local" value="@PreOrderScheduleViewModel.FormatEnd(campaign.EndsAt)" class="input input-sm" style="max-width: 13rem" aria-label="@Localizer["Fim da campanha"]" required />
-                                <input name="PreOrderShipsOn" type="date" value="@PreOrderScheduleViewModel.FormatShip(campaign.ShipsAt)" class="input input-sm" style="max-width: 10rem" aria-label="@Localizer["Envio previsto"]" required />
-                                <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Salvar datas"]</button>
+                            <form asp-action="Deactivate" asp-route-id="@id" method="post">
+                                <button type="submit" class="btn btn-sm btn-danger-outline">@Localizer["Tirar de venda"]</button>
                             </form>
                         }
-                    }
-                </td>
-                <td class="text-end"><strong>@product.Stock</strong></td>
-                <td>
-                    <form asp-action="AdjustStock" asp-route-id="@product.Id" method="post" class="flex gap-1">
-                        <input name="delta" type="number" min="-@AdminLimits.MaxStockChange" max="@AdminLimits.MaxStockChange" placeholder="@Localizer["+10 ou -2"]" class="input input-sm" style="max-width: 8rem" required />
-                        <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Ajustar"]</button>
-                    </form>
-                </td>
-                <td>
-                    @if (product.IsActive)
-                    {
-                        <span class="badge badge-success">@Localizer["À venda"]</span>
-                        <form asp-action="Deactivate" asp-route-id="@product.Id" method="post" class="inline">
-                            <button type="submit" class="btn btn-sm btn-danger-outline">@Localizer["Tirar de venda"]</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <span class="badge badge-neutral">@Localizer["Fora de venda"]</span>
-                        @if (product.PreOrderOutcome is null)
+                        else if (product.PreOrderOutcome is null)
                         {
-                            <form asp-action="Activate" asp-route-id="@product.Id" method="post" class="inline">
+                            <form asp-action="Activate" asp-route-id="@id" method="post">
                                 <button type="submit" class="btn btn-sm btn-secondary">@Localizer["Voltar à venda"]</button>
                             </form>
                         }
                         else
                         {
-                            <small class="text-muted">@Localizer["Pré-venda fechada"]</small>
+                            <p class="mb-0 text-sm text-muted">@Localizer["Pré-venda fechada"]</p>
                         }
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                    </div>
+                </div>
+            </div>
+        </li>
+    }
+</ul>

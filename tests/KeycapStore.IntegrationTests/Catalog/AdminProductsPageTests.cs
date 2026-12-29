@@ -276,4 +276,34 @@ public class AdminProductsPageTests(PostgresFixture postgres) : IClassFixture<Po
         Assert.Contains("name=\"Weight\" value=\"0,3\"", html);
         Assert.Contains("name=\"LengthCm\" value=\"12\"", html);
     }
+
+    private static string CardOf(string html, Guid productId)
+    {
+        var start = html.IndexOf($"data-admin-product=\"{productId}\"", StringComparison.Ordinal);
+        Assert.NotEqual(-1, start);
+        var next = html.IndexOf("data-admin-product=\"", start + 1, StringComparison.Ordinal);
+
+        return next == -1 ? html[start..] : html[start..next];
+    }
+
+    [Fact]
+    public async Task Index_EachProduct_IsACardWithItsForms_AndLowStockIsMarked()
+    {
+        await using var factory = await postgres.CreateMigratedFactoryAsync();
+        var twoLeft = await SaveProductAsync(factory, "Kit Cartão Duas Unidades", 2);
+        var none = await SaveProductAsync(factory, "Kit Cartão Zerado", 0);
+        var admin = await AdminClientAsync(factory, "admin-cartoes@example.com");
+
+        var html = await PageAsync(admin, "/admin/products");
+
+        Assert.DoesNotContain("<table", html);
+        var twoLeftCard = CardOf(html, twoLeft);
+        foreach (var action in new[] { "edit", "palette", "adjust-stock", "deactivate" })
+        {
+            Assert.Contains($"action=\"/admin/products/{twoLeft}/{action}\"", twoLeftCard);
+        }
+        Assert.Contains("Estoque baixo", twoLeftCard);
+        Assert.DoesNotContain("Esgotado", twoLeftCard);
+        Assert.Contains("Esgotado", CardOf(html, none));
+    }
 }

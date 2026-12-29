@@ -30,9 +30,6 @@
   <data name="Criar produto" xml:space="preserve">
     <value>Create product</value>
   </data>
-  <data name="Estoque" xml:space="preserve">
-    <value>Stock</value>
-  </data>
   <data name="Ajustar estoque" xml:space="preserve">
     <value>Adjust stock</value>
   </data>
@@ -75,9 +72,6 @@
   <data name="Comprimento" xml:space="preserve">
     <value>Length</value>
   </data>
-  <data name="Nome, preço, peso (kg) e medidas (L × A × C, cm)" xml:space="preserve">
-    <value>Name, price, weight (kg) and dimensions (W × H × L, cm)</value>
-  </data>
   <data name="Pré-venda (as vagas são o estoque inicial; nada disso muda depois)" xml:space="preserve">
     <value>Pre-order (the slots are the initial stock; none of this changes later)</value>
   </data>
@@ -98,9 +92,6 @@
   </data>
   <data name="Pré-venda fechada" xml:space="preserve">
     <value>Pre-order closed</value>
-  </data>
-  <data name="Visual do kit:" xml:space="preserve">
-    <value>Kit look:</value>
   </data>
   <data name="Tipo do kit" xml:space="preserve">
     <value>Kit type</value>
@@ -128,5 +119,23 @@
   </data>
   <data name="Salvar cores" xml:space="preserve">
     <value>Save colors</value>
+  </data>
+  <data name="Pré-venda" xml:space="preserve">
+    <value>Pre-order</value>
+  </data>
+  <data name="Esgotado" xml:space="preserve">
+    <value>Sold out</value>
+  </data>
+  <data name="Estoque baixo" xml:space="preserve">
+    <value>Low stock</value>
+  </data>
+  <data name="em estoque" xml:space="preserve">
+    <value>in stock</value>
+  </data>
+  <data name="vagas" xml:space="preserve">
+    <value>slots</value>
+  </data>
+  <data name="Visual do kit" xml:space="preserve">
+    <value>Kit look</value>
   </data>
 </root>
