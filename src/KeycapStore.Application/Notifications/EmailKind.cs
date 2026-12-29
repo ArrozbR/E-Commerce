@@ -13,4 +13,5 @@ public enum EmailKind
     PreOrderOpened,
     EmailChangeConfirm,
     EmailChanged,
+    Welcome,
 }

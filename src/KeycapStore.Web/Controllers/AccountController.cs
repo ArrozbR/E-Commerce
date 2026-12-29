@@ -47,7 +47,7 @@ public sealed class AccountController(
             return View(model);
         }
 
-        var result = await accounts.RegisterAsync(model.Email, model.Password, cancellationToken);
+        var result = await accounts.RegisterAsync(model.Email, model.Password, CultureInfo.CurrentUICulture.Name, cancellationToken);
 
         if (!result.Succeeded)
         {
@@ -272,7 +272,7 @@ public sealed class AccountController(
     [HttpGet]
     public async Task<IActionResult> ExternalLoginCallback(CancellationToken cancellationToken)
     {
-        var result = await accounts.SignInWithExternalLoginAsync(cancellationToken);
+        var result = await accounts.SignInWithExternalLoginAsync(CultureInfo.CurrentUICulture.Name, cancellationToken);
         if (result == ExternalLoginResult.SignedIn)
         {
             return RedirectToAction("Index", "Catalog");

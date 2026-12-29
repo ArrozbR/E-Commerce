@@ -120,6 +120,28 @@ internal static class EmailTemplates
         return Render(text, to, content, AccountLabel(text), text.Pick("Entrar", "Sign in"), loginLink);
     }
 
+    public static EmailMessage Welcome(string language, string to, Coupon coupon, Uri catalogLink)
+    {
+        var text = WriterFor(language);
+        var content = new Content(
+            text.Pick($"Boas-vindas à KeycapStore: {coupon.PercentOff}% na primeira compra", $"Welcome to KeycapStore: {coupon.PercentOff}% off your first purchase"),
+            text.Pick("Boas-vindas!", "Welcome!"),
+            [
+                text.Pick("Sua conta na KeycapStore foi criada.", "Your KeycapStore account was created."),
+                text.Pick(
+                    $"Na primeira compra, digite o cupom abaixo no checkout, no campo \"Cupom de desconto\", e ganhe {coupon.PercentOff}% de desconto nos kits. O frete não tem desconto.",
+                    $"On your first purchase, type the coupon below at checkout, in the \"Discount coupon\" field, and get {coupon.PercentOff}% off the kits. Shipping is not discounted."),
+                text.Pick(
+                    "O cupom vale enquanto a sua conta não tiver nenhum pedido pago, inclusive na pré-venda.",
+                    "The coupon is valid while your account has no paid order, pre-orders included."),
+            ],
+            [],
+            null,
+            new Row(text.Pick("Cupom de primeira compra", "First-purchase coupon"), coupon.Code));
+
+        return Render(text, to, content, AccountLabel(text), text.Pick("Ver o catálogo", "Browse the catalog"), catalogLink);
+    }
+
     public static EmailMessage BackInStock(string language, string to, string productName, decimal price, Uri productLink)
     {
         var text = WriterFor(language);
